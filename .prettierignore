@@ -1,0 +1,5 @@
+node_modules
+.next
+.private
+.playwright-mcp
+pnpm-lock.yaml

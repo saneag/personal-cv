@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "profile": {
+    "name": "Alexandr Garstea",
+    "role": {
+      "en": "Frontend Developer",
+      "ro": "Dezvoltator frontend",
+      "ru": "Frontend-разработчик"
+    },
+    "headline": {
+      "en": "I turn complex ideas into clear interfaces.",
+      "ro": "Transform idei complexe în interfețe clare.",
+      "ru": "Превращаю сложные идеи в понятные интерфейсы."
+    },
+    "intro": {
+      "en": "I build React and TypeScript applications with a focus on accessible interfaces, thoughtful architecture, and the details that make a product feel right.",
+      "ro": "Dezvolt aplicații React și TypeScript, cu accent pe interfețe accesibile, arhitectură bine gândită și detaliile care fac un produs plăcut de utilizat.",
+      "ru": "Создаю приложения на React и TypeScript: доступные интерфейсы, продуманная архитектура и детали, которые делают продукт удобным."
+    },
+    "about": {
+      "en": "I’m a frontend developer based in Chișinău. My work spans enterprise microfrontends, reusable design systems, and personal projects for web and mobile. I enjoy making complicated workflows feel straightforward. I also write Node.js APIs and have some practical experience with .NET.",
+      "ro": "Sunt dezvoltator frontend din Chișinău. Lucrez cu microfrontenduri enterprise, componente reutilizabile și proiecte personale pentru web și mobil. Îmi place să simplific fluxurile complexe. Scriu și API-uri Node.js și am experiență practică de bază cu .NET.",
+      "ru": "Я frontend-разработчик из Кишинёва. Работаю с корпоративными микрофронтендами, переиспользуемыми компонентами и личными веб- и мобильными проектами. Люблю упрощать сложные сценарии. Также пишу API на Node.js и имею базовый практический опыт с .NET."
+    },
+    "location": {
+      "en": "Chișinău, Moldova",
+      "ro": "Chișinău, Moldova",
+      "ru": "Кишинёв, Молдова"
+    },
+    "availability": {
+      "en": "Open to opportunities · Remote & Moldova",
+      "ro": "Deschis oportunităților · Remote și Moldova",
+      "ru": "Открыт к предложениям · Удалённо и в Молдове"
+    }
+  },
+  "experience": [
+    {
+      "company": "Endava",
+      "role": {
+        "en": "Frontend Developer",
+        "ro": "Dezvoltator frontend",
+        "ru": "Frontend-разработчик"
+      },
+      "start": "2025-11",
+      "end": "",
+      "description": {
+        "en": "Building enterprise React interfaces within a microfrontend architecture. Creating accessible, reusable components with React Spectrum and collaborating across product, design, and engineering teams.",
+        "ro": "Dezvolt interfețe React enterprise într-o arhitectură de microfrontenduri. Creez componente accesibile și reutilizabile cu React Spectrum și colaborez cu echipele de produs, design și dezvoltare.",
+        "ru": "Разрабатываю корпоративные React-интерфейсы в микрофронтендной архитектуре. Создаю доступные переиспользуемые компоненты с React Spectrum и работаю с командами продукта, дизайна и разработки."
+      }
+    },
+    {
+      "company": "Infigo Software",
+      "role": {
+        "en": "Frontend Developer",
+        "ro": "Dezvoltator frontend",
+        "ru": "Frontend-разработчик"
+      },
+      "start": "2024-03",
+      "end": "2025-11",
+      "description": {
+        "en": "Built responsive applications with React, Next.js, TypeScript, and Tailwind CSS. Worked with Redux Toolkit and TanStack Query, reviewed code, and contributed to .NET features and delivery pipelines.",
+        "ro": "Am creat aplicații responsive cu React, Next.js, TypeScript și Tailwind CSS. Am folosit Redux Toolkit și TanStack Query, am revizuit cod și am contribuit la funcționalități .NET și pipeline-uri de livrare.",
+        "ru": "Создавал адаптивные приложения на React, Next.js, TypeScript и Tailwind CSS. Работал с Redux Toolkit и TanStack Query, проводил ревью кода и участвовал в разработке .NET-функций и настройке доставки."
+      }
+    }
+  ],
+  "education": {
+    "school": "Technical University of Moldova",
+    "degree": {
+      "en": "Bachelor’s degree",
+      "ro": "Diplomă de licență",
+      "ru": "Степень бакалавра"
+    },
+    "period": "2020 — 2024"
+  },
+  "skills": [
+    {
+      "title": {
+        "en": "Frontend",
+        "ro": "Frontend",
+        "ru": "Frontend"
+      },
+      "items": [
+        "React",
+        "TypeScript",
+        "Next.js",
+        "React Native / Expo",
+        "Tailwind CSS",
+        "shadcn/ui",
+        "React Spectrum"
+      ]
+    },
+    {
+      "title": {
+        "en": "State & architecture",
+        "ro": "Stare și arhitectură",
+        "ru": "Состояние и архитектура"
+      },
+      "items": ["TanStack Query", "Redux Toolkit", "Zustand", "Microfrontends", "Turborepo"]
+    },
+    {
+      "title": {
+        "en": "Quality & tooling",
+        "ro": "Calitate și instrumente",
+        "ru": "Качество и инструменты"
+      },
+      "items": ["Vitest", "Playwright", "Git", "Jenkins", "AWS CloudFormation"]
+    },
+    {
+      "title": {
+        "en": "Supporting skills",
+        "ro": "Competențe complementare",
+        "ru": "Дополнительные навыки"
+      },
+      "items": ["Node.js", "Express", "MongoDB", ".NET (basic)"]
+    }
+  ],
+  "contact": {
+    "email": "alexandrgarstea2002@gmail.com",
+    "linkedin": "https://www.linkedin.com/in/alexandr-garstea-670a90226/",
+    "github": "https://github.com/saneag"
+  },
+  "projects": [
+    {
+      "slug": "belot",
+      "name": "Belot",
+      "year": "2025 — ongoing",
+      "kind": {
+        "en": "Web & mobile application",
+        "ro": "Aplicație web și mobilă",
+        "ru": "Веб- и мобильное приложение"
+      },
+      "summary": {
+        "en": "A scorekeeping companion for Belot, built for the table and the screen.",
+        "ro": "Un instrument de evidență a scorului la Belot, pentru web și mobil.",
+        "ru": "Помощник для подсчёта очков в белоте — в браузере и на телефоне."
+      },
+      "problem": {
+        "en": "Keep a Belot game moving without losing track of players, rounds, and points. Make the experience available on both web and mobile.",
+        "ro": "Urmărirea jucătorilor, rundelor și punctelor fără a întrerupe jocul de Belot, pe web și mobil.",
+        "ru": "Помочь игрокам следить за участниками, раундами и очками, не отвлекаясь от игры, на вебе и мобильных устройствах."
+      },
+      "contribution": {
+        "en": "Built a full-stack score-tracking application with React, React Native / Expo, and an Express API backed by MongoDB. Organized the codebase as a pnpm and Turborepo monorepo.",
+        "ro": "Am creat o aplicație full-stack pentru scoruri cu React, React Native / Expo și un API Express cu MongoDB. Am organizat codul într-un monorepo pnpm și Turborepo.",
+        "ru": "Создал full-stack приложение для подсчёта очков на React, React Native / Expo и Express с MongoDB. Организовал код в монорепозиторий pnpm и Turborepo."
+      },
+      "decisions": {
+        "en": "Shared packages hold game logic, API types, state, localization, and reusable components. Zustand manages game state; shared React Query hooks connect clients to the API. Vitest and Playwright support automated checks.",
+        "ro": "Pachetele comune conțin logica jocului, tipurile API, starea, localizarea și componentele reutilizabile. Zustand gestionează starea jocului, iar hook-urile React Query conectează clienții la API. Vitest și Playwright susțin verificările automate.",
+        "ru": "Общие пакеты содержат игровую логику, типы API, состояние, локализацию и компоненты. Zustand управляет состоянием игры, а общие хуки React Query связывают клиенты с API. Для автоматических проверок используются Vitest и Playwright."
+      },
+      "lessons": {
+        "en": "This project brings together cross-platform UI and shared domain logic. It is a practical example of how I structure applications that have more than one client.",
+        "ro": "Proiectul îmbină interfețe pentru mai multe platforme și logică de domeniu comună. Este un exemplu practic al modului în care structurez aplicații cu mai mulți clienți.",
+        "ru": "Проект объединяет интерфейсы для разных платформ и общую предметную логику. Он показывает мой подход к приложениям с несколькими клиентами."
+      },
+      "stack": [
+        "React",
+        "TypeScript",
+        "React Native",
+        "Expo",
+        "Zustand",
+        "Express",
+        "MongoDB",
+        "Turborepo",
+        "Vitest",
+        "Playwright"
+      ],
+      "repositories": ["https://github.com/saneag/belot"],
+      "demo": "https://belot-web.vercel.app/",
+      "video": "",
+      "image": "",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "slug": "toggle-ctrl",
+      "name": "Toggle Ctrl",
+      "year": "2026 — ongoing",
+      "kind": {
+        "en": "Developer tooling",
+        "ro": "Instrumente pentru dezvoltatori",
+        "ru": "Инструменты разработчика"
+      },
+      "summary": {
+        "en": "A feature management platform for controlling how product changes reach users.",
+        "ro": "O platformă de gestionare a funcționalităților și a lansării lor către utilizatori.",
+        "ru": "Платформа управления функциями и их доступностью для пользователей."
+      },
+      "problem": {
+        "en": "Give product teams a central place to manage access and prepare controlled feature releases, without coupling every change to an application deployment.",
+        "ro": "Un spațiu central pentru gestionarea accesului și pregătirea lansărilor controlate, fără a lega fiecare schimbare de o nouă versiune a aplicației.",
+        "ru": "Дать командам единое место для управления доступом и подготовки контролируемых запусков без привязки каждого изменения к развёртыванию."
+      },
+      "contribution": {
+        "en": "Building a React interface and a TypeScript / NestJS API with Prisma and PostgreSQL. Implemented authentication, organizations, roles, invitations, and feature flag management.",
+        "ro": "Dezvolt o interfață React și un API TypeScript / NestJS cu Prisma și PostgreSQL. Am implementat autentificarea, organizațiile, rolurile, invitațiile și gestionarea feature flag-urilor.",
+        "ru": "Разрабатываю React-интерфейс и API на TypeScript / NestJS с Prisma и PostgreSQL. Реализовал аутентификацию, организации, роли, приглашения и управление флагами функций."
+      },
+      "decisions": {
+        "en": "Feature flag changes are permission-checked and recorded in an audit history. Deleted flags can be restored within a retention window, and workspace SDK keys protect programmatic access. The service has tests for role restrictions, validation, and SDK-key access. Targeted rollouts remain a roadmap item.",
+        "ro": "Modificările flag-urilor sunt verificate prin permisiuni și înregistrate într-un istoric de audit. Flag-urile șterse pot fi restaurate într-o perioadă de retenție, iar cheile SDK protejează accesul programatic. Serviciul include teste pentru roluri, validare și accesul prin chei SDK. Lansările țintite rămân în plan.",
+        "ru": "Права проверяются при изменении флагов, а действия записываются в историю аудита. Удалённые флаги можно восстановить в течение периода хранения; программный доступ защищён SDK-ключами. Сервис содержит тесты прав, валидации и доступа по ключам. Таргетированные запуски остаются в планах."
+      },
+      "lessons": {
+        "en": "A work in progress focused on permissions, organization-level workflows, and the frontend experience of a developer-facing product.",
+        "ro": "Un proiect în dezvoltare, axat pe permisiuni, fluxuri la nivel de organizație și experiența frontend a unui produs pentru dezvoltatori.",
+        "ru": "Развивающийся проект о правах доступа, сценариях организаций и интерфейсе продукта для разработчиков."
+      },
+      "stack": ["React", "TypeScript", "NestJS", "Prisma", "PostgreSQL", "Turborepo"],
+      "repositories": ["https://github.com/saneag/toggle-ctrl"],
+      "demo": "",
+      "video": "",
+      "image": "",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "slug": "intercon",
+      "name": "Intercon",
+      "year": "2024",
+      "kind": {
+        "en": "Team project · Frontend",
+        "ro": "Proiect de echipă · Frontend",
+        "ru": "Командный проект · Frontend"
+      },
+      "summary": {
+        "en": "A business discovery and review experience, created as a university team project.",
+        "ro": "O experiență de descoperire și evaluare a afacerilor, creată într-un proiect universitar de echipă.",
+        "ru": "Сервис поиска компаний и отзывов, созданный в рамках университетского командного проекта."
+      },
+      "problem": {
+        "en": "Create the web frontend for a business and review platform as part of a three-person bachelor’s project.",
+        "ro": "Crearea interfeței web a unei platforme pentru afaceri și recenzii, într-un proiect de licență realizat de trei persoane.",
+        "ru": "Создать веб-интерфейс платформы компаний и отзывов в рамках дипломного проекта команды из трёх человек."
+      },
+      "contribution": {
+        "en": "Owned the frontend. My teammates handled the backend and mobile app. Built the web experience with Next.js, Redux Toolkit, RTK Query, and Tailwind CSS.",
+        "ro": "Am realizat partea de frontend. Colegii mei au lucrat la backend și aplicația mobilă. Am construit experiența web cu Next.js, Redux Toolkit, RTK Query și Tailwind CSS.",
+        "ru": "Отвечал за frontend. Коллеги разрабатывали backend и мобильное приложение. Веб-интерфейс построен на Next.js, Redux Toolkit, RTK Query и Tailwind CSS."
+      },
+      "decisions": {
+        "en": "Used Next.js for the application structure and RTK Query for API integration. The repository includes reusable interface components, pagination, and business review screens.",
+        "ro": "Am folosit Next.js pentru structura aplicației și RTK Query pentru integrarea API. Repository-ul include componente reutilizabile, paginare și ecrane pentru recenzii.",
+        "ru": "Использовал Next.js для структуры приложения и RTK Query для интеграции с API. Репозиторий содержит переиспользуемые компоненты, пагинацию и экраны отзывов."
+      },
+      "lessons": {
+        "en": "My first substantial Next.js project, and an opportunity to coordinate frontend delivery with separate backend and mobile contributors.",
+        "ro": "Primul meu proiect substanțial în Next.js și o oportunitate de a coordona frontendul cu dezvoltatorii backend și mobil.",
+        "ru": "Мой первый крупный проект на Next.js и опыт согласования frontend-разработки с backend- и мобильной частью команды."
+      },
+      "stack": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Redux Toolkit",
+        "RTK Query",
+        "Tailwind CSS",
+        "shadcn/ui"
+      ],
+      "repositories": ["https://github.com/saneag/ComercialReview"],
+      "demo": "https://commercial-review.vercel.app/businesses",
+      "video": "https://youtu.be/jxJAWUaIUgM",
+      "image": "",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "slug": "friendo",
+      "name": "FrienDo",
+      "year": "2023",
+      "kind": {
+        "en": "Earlier work · Full-stack blog",
+        "ro": "Proiect anterior · Blog full-stack",
+        "ru": "Ранний проект · Full-stack блог"
+      },
+      "summary": {
+        "en": "A university blog project that marked my move into TypeScript across the stack.",
+        "ro": "Un blog universitar care a marcat trecerea mea la TypeScript în frontend și backend.",
+        "ru": "Университетский блог, с которого начался мой переход на TypeScript во всём стеке."
+      },
+      "problem": {
+        "en": "Build a blog for a university course focused on SOLID principles and design patterns.",
+        "ro": "Crearea unui blog pentru un curs universitar axat pe principiile SOLID și șabloane de proiectare.",
+        "ru": "Создать блог для университетского курса по принципам SOLID и шаблонам проектирования."
+      },
+      "contribution": {
+        "en": "Built both the React frontend and the Node.js / Express backend in TypeScript, using MongoDB for persistence.",
+        "ro": "Am realizat frontendul React și backendul Node.js / Express în TypeScript, cu MongoDB pentru persistență.",
+        "ru": "Разработал React frontend и Node.js / Express backend на TypeScript, используя MongoDB для хранения данных."
+      },
+      "decisions": {
+        "en": "The frontend uses Redux Toolkit and a rich-text editor. The backend includes authentication, request validation, and file upload dependencies. The two repositories represent one application.",
+        "ro": "Frontendul folosește Redux Toolkit și un editor de text formatat. Backendul include dependențe pentru autentificare, validare și încărcarea fișierelor. Cele două repository-uri reprezintă o singură aplicație.",
+        "ru": "Frontend использует Redux Toolkit и текстовый редактор. Backend включает зависимости для аутентификации, валидации запросов и загрузки файлов. Два репозитория представляют одно приложение."
+      },
+      "lessons": {
+        "en": "An earlier learning project, retained to show my progression from coursework to larger React applications and shared architectures.",
+        "ro": "Un proiect de învățare anterior, păstrat pentru a arăta evoluția de la lucrări universitare la aplicații React mai mari și arhitecturi comune.",
+        "ru": "Ранний учебный проект, показывающий путь от курсовой работы к более крупным React-приложениям и общей архитектуре."
+      },
+      "stack": ["React", "TypeScript", "Redux Toolkit", "Express", "MongoDB"],
+      "repositories": [
+        "https://github.com/saneag/proiect-de-curs-frontend",
+        "https://github.com/saneag/proiect-de-curs-backend"
+      ],
+      "demo": "https://friendo.vercel.app/",
+      "video": "https://www.youtube.com/watch?v=cIwYVooyito",
+      "image": "",
+      "featured": false,
+      "visible": true
+    }
+  ]
+}
