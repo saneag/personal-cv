@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -41,7 +42,8 @@ try {
   const results = await Promise.all([consumeDownloadGrant(grant), consumeDownloadGrant(grant)]);
   assert.equal(results.filter(Boolean).length, 1);
   await db.query(
-    "INSERT INTO download_grants(id,expires_at) VALUES('expired',now()-interval '1 minute')",
+    "INSERT INTO download_grants(id,expires_at) VALUES($1,now()-interval '1 minute')",
+    [createHash('sha256').update('expired').digest('hex')],
   );
   assert.equal(await consumeDownloadGrant('expired'), false);
   const uploadId = '00000000-0000-4000-8000-000000000001';

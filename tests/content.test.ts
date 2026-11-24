@@ -1,8 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import seed from '../src/content/portfolio.json';
 import { portfolioSchema, validatePublish } from '../src/lib/schema';
 import { detectUpload } from '../src/lib/uploads';
 import { jsonBody, sameOrigin } from '../src/lib/http';
+afterEach(() => vi.unstubAllEnvs());
+
 describe('public content boundary', () => {
   it('has complete translations and four distinct projects', () => {
     const data = portfolioSchema.parse(seed);
@@ -37,6 +39,7 @@ describe('request and asset boundaries', () => {
     expect(detectUpload(Buffer.from('%PDF-1.7'))).toBe('application/pdf');
   });
   it('requires an exact trusted origin', () => {
+    vi.stubEnv('NEXTAUTH_URL', 'http://localhost:3000');
     expect(
       sameOrigin(
         new Request('http://localhost:3000', { headers: { origin: 'https://attacker.example' } }),

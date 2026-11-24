@@ -31,6 +31,7 @@ def main():
     if not ENV.exists(): raise RuntimeError('Create private .env.production first; see DEPLOYMENT.md')
     settings=dict(line.split('=',1) for line in ENV.read_text().splitlines() if '=' in line and not line.startswith('#'))
     port=int(settings.get('WEB_PORT','5008'))
+    previous_port=port
     # Preserve our existing port, otherwise check sockets AND Docker reservations.
     existing=output(compose+['ps','-q','web'])
     if not existing:
@@ -45,7 +46,8 @@ def main():
                 except OSError: port+=1
     settings['WEB_PORT']=str(port)
     url=tunnel_url()
-    if not url or output(['systemctl','is-active',UNIT])!='active':
+    active=subprocess.run(['systemctl','is-active','--quiet',UNIT]).returncode == 0
+    if not url or not active or port != previous_port:
         subprocess.run(['systemctl','stop',UNIT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         run(['systemd-run','--unit='+UNIT,'--collect','--property=Restart=always','--property=RestartSec=5','/usr/local/bin/cloudflared','tunnel','--url','http://127.0.0.1:'+str(port),'--no-autoupdate'])
         for _ in range(120):
