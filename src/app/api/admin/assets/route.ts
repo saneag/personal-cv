@@ -1,10 +1,8 @@
 import sharp from 'sharp';
-import type { UploadPart } from '../upload-parts/route';
 import { isOwner } from '@/lib/auth';
-import { assetBucket, getDb } from '@/lib/db';
+import { storeAsset, getDb } from '@/lib/db';
 import { jsonBody, privateHeaders, sameOrigin } from '@/lib/http';
 import { detectUpload } from '@/lib/uploads';
-import type { PrivateContact } from '@/lib/content';
 import { z } from 'zod';
 export async function POST(request: Request) {
   if (!sameOrigin(request))
@@ -19,14 +17,14 @@ export async function POST(request: Request) {
         parts: z.number().int().min(1).max(10),
       })
       .parse(await jsonBody(request, 1000));
-    const collection = (await getDb()).collection<UploadPart>('uploadParts');
-    const uploaded = await collection
-      .find({ uploadId, expiresAt: { $gt: new Date() } })
-      .sort({ index: 1 })
-      .toArray();
+    const db = await getDb();
+    const { rows: uploaded } = await db.query(
+      'SELECT part_index AS index,data FROM upload_parts WHERE upload_id=$1 AND expires_at>now() ORDER BY part_index',
+      [uploadId],
+    );
     if (uploaded.length !== parts || uploaded.some((p, i) => p.index !== i))
       throw new Error('Upload is incomplete. Try again.');
-    let bytes = Buffer.concat(uploaded.map((p) => Buffer.from(p.data.buffer)));
+    let bytes = Buffer.concat(uploaded.map((p) => p.data));
     let type = detectUpload(bytes);
     if (
       !type ||
@@ -42,24 +40,13 @@ export async function POST(request: Request) {
         .toBuffer();
       type = 'image/webp';
     }
-    const bucket = await assetBucket();
-    const upload = bucket.openUploadStream(
-      kind === 'cv' ? 'alexandr-garstea-cv.pdf' : 'project-image',
-      { metadata: { kind, contentType: type } },
-    );
-    await new Promise<void>((resolve, reject) => {
-      upload.on('finish', resolve);
-      upload.on('error', reject);
-      upload.end(bytes);
-    });
-    const id = upload.id.toHexString();
+    const id = await storeAsset(bytes, kind, type);
     if (kind === 'cv')
-      await (
-        await getDb()
-      )
-        .collection<PrivateContact>('private')
-        .updateOne({ _id: 'contact' }, { $set: { cvAssetId: id } }, { upsert: true });
-    await collection.deleteMany({ uploadId });
+      await db.query(
+        'INSERT INTO private_contact(id,cv_asset_id) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET cv_asset_id=excluded.cv_asset_id',
+        ['contact', id],
+      );
+    await db.query('DELETE FROM upload_parts WHERE upload_id=$1', [uploadId]);
     return Response.json({ id }, { headers: privateHeaders });
   } catch (error) {
     return Response.json(

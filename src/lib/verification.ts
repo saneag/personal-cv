@@ -1,14 +1,5 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { getDb } from './db';
-interface Limit {
-  _id: string;
-  count: number;
-  expiresAt: Date;
-}
-interface Grant {
-  _id: string;
-  expiresAt: Date;
-}
 const hash = (s: string) => createHash('sha256').update(s).digest('hex');
 export async function verifyHuman(request: Request, token: string, action: 'phone' | 'cv') {
   if (!process.env.TURNSTILE_SECRET_KEY || !process.env.TURNSTILE_HOSTNAMES)
@@ -18,13 +9,15 @@ export async function verifyHuman(request: Request, token: string, action: 'phon
   const ip = process.env.VERCEL
     ? request.headers.get('x-vercel-forwarded-for') || 'unknown'
     : 'local';
-  const limits = db.collection<Limit>('verificationLimits');
-  await limits.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
+  await db.query(
+    'DELETE FROM verification_limits WHERE expires_at<=now(); DELETE FROM used_tokens WHERE expires_at<=now(); DELETE FROM download_grants WHERE expires_at<=now()',
+  );
   const key = hash(ip + ':' + Math.floor(Date.now() / 60000));
-  const rate = await limits.findOneAndUpdate(
-    { _id: key },
-    { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date(Date.now() + 120000) } },
-    { upsert: true, returnDocument: 'after' },
+  const {
+    rows: [rate],
+  } = await db.query(
+    'INSERT INTO verification_limits(id,count,expires_at) VALUES($1,1,$2) ON CONFLICT(id) DO UPDATE SET count=verification_limits.count+1 RETURNING count',
+    [key, new Date(Date.now() + 120000)],
   );
   if (!rate || rate.count > 6) throw new Error('Too many attempts. Try again in a minute.');
   const response = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
@@ -46,22 +39,26 @@ export async function verifyHuman(request: Request, token: string, action: 'phon
     result.action !== action
   )
     throw new Error('Verification failed');
-  const consumed = db.collection<Grant>('usedTokens');
-  await consumed.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-  await consumed.insertOne({ _id: hash(token), expiresAt: new Date(Date.now() + 600000) });
+  await db.query('INSERT INTO used_tokens(id,expires_at) VALUES($1,$2)', [
+    hash(token),
+    new Date(Date.now() + 600000),
+  ]);
 }
 export async function issueDownloadGrant() {
   const value = randomBytes(32).toString('hex');
-  const grants = (await getDb()).collection<Grant>('downloadGrants');
-  await grants.createIndex({ expiresAt: 1 }, { expireAfterSeconds: 0 });
-  await grants.insertOne({ _id: hash(value), expiresAt: new Date(Date.now() + 60000) });
+  await (
+    await getDb()
+  ).query('INSERT INTO download_grants(id,expires_at) VALUES($1,$2)', [
+    hash(value),
+    new Date(Date.now() + 60000),
+  ]);
   return value;
 }
 export async function consumeDownloadGrant(value: string) {
   const result = await (
     await getDb()
-  )
-    .collection<Grant>('downloadGrants')
-    .findOneAndDelete({ _id: hash(value), expiresAt: { $gt: new Date() } });
-  return Boolean(result);
+  ).query('DELETE FROM download_grants WHERE id=$1 AND expires_at>now() RETURNING id', [
+    hash(value),
+  ]);
+  return Boolean(result.rowCount);
 }

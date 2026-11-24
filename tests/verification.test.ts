@@ -18,11 +18,19 @@ beforeEach(() => {
     vi.fn(async () => Response.json({ success: true, hostname: 'localhost', action: 'phone' })),
   );
   vi.mocked(getDb).mockResolvedValue({
-    collection: () => ({
-      createIndex: vi.fn(),
-      findOneAndUpdate: vi.fn(async () => ({ count: 1 })),
-      insertOne,
-      findOneAndDelete,
+    query: vi.fn(async (sql: string, params?: unknown[]) => {
+      if (sql.startsWith('INSERT INTO verification_limits')) return { rows: [{ count: 1 }] };
+      if (
+        sql.startsWith('INSERT INTO used_tokens') ||
+        sql.startsWith('INSERT INTO download_grants')
+      ) {
+        await insertOne({ _id: params![0] as string, expiresAt: params![1] } as never);
+      }
+      if (sql.startsWith('DELETE FROM download_grants WHERE id=')) {
+        const result = await findOneAndDelete({ id: params![0], expiresAt: { $gt: new Date() } });
+        return { rowCount: result ? 1 : 0 };
+      }
+      return { rows: [], rowCount: 0 };
     }),
   } as never);
 });

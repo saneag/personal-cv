@@ -1,5 +1,4 @@
 import { unstable_cache } from 'next/cache';
-import { ObjectId } from 'mongodb';
 import seed from '@/content/portfolio.json';
 import { getDb, databaseConfigured } from './db';
 import { portfolioSchema, type Portfolio, validatePublish } from './schema';
@@ -15,11 +14,9 @@ export const CONTENT_TAG = 'portfolio-published';
 export const getPortfolio = unstable_cache(
   async (): Promise<Portfolio> => {
     if (!databaseConfigured()) return starter;
-    const doc = await (
-      await getDb()
-    )
-      .collection<Snapshot>('content')
-      .findOne({ _id: 'portfolio' }, { projection: { published: 1 } });
+    const {
+      rows: [doc],
+    } = await (await getDb()).query('SELECT published FROM content WHERE id=$1', ['portfolio']);
     if (!doc) throw new Error('Portfolio content has not been initialized. Run pnpm seed.');
     return portfolioSchema.parse(doc.published);
   },
@@ -27,16 +24,19 @@ export const getPortfolio = unstable_cache(
   { tags: [CONTENT_TAG], revalidate: 3600 },
 );
 export async function getDraft() {
-  const doc = await (await getDb()).collection<Snapshot>('content').findOne({ _id: 'portfolio' });
+  const {
+    rows: [doc],
+  } = await (await getDb()).query('SELECT draft, revision FROM content WHERE id=$1', ['portfolio']);
   return { data: doc ? portfolioSchema.parse(doc.draft) : starter, revision: doc?.revision ?? 0 };
 }
 export async function saveDraft(data: Portfolio, revision: number) {
-  const collection = (await getDb()).collection<Snapshot>('content');
-  const result = await collection.updateOne(
-    { _id: 'portfolio', revision },
-    { $set: { draft: data, updatedAt: new Date() }, $inc: { revision: 1 } },
+  const result = await (
+    await getDb()
+  ).query(
+    'UPDATE content SET draft=$1, updated_at=now(), revision=revision+1 WHERE id=$2 AND revision=$3',
+    [data, 'portfolio', revision],
   );
-  if (!result.matchedCount)
+  if (!result.rowCount)
     throw new Error(
       'The draft changed in another session, or the database is not seeded. Reload before editing.',
     );
@@ -44,25 +44,24 @@ export async function saveDraft(data: Portfolio, revision: number) {
 }
 export async function publishDraft(revision: number) {
   const db = await getDb();
-  const doc = await db.collection<Snapshot>('content').findOne({ _id: 'portfolio', revision });
+  const {
+    rows: [doc],
+  } = await db.query('SELECT draft FROM content WHERE id=$1 AND revision=$2', [
+    'portfolio',
+    revision,
+  ]);
   if (!doc) throw new Error('The draft changed. Reload before publishing.');
   const data = portfolioSchema.parse(doc.draft);
   validatePublish(data);
   for (const id of new Set(data.projects.map((p) => p.image).filter(Boolean))) {
-    if (
-      !(await db
-        .collection('assets.files')
-        .findOne({ _id: new ObjectId(id), 'metadata.kind': 'image' }))
-    )
+    if (!(await db.query('SELECT id FROM assets WHERE id=$1 AND kind=$2', [id, 'image'])).rowCount)
       throw new Error('A project screenshot is missing.');
   }
-  const result = await db
-    .collection<Snapshot>('content')
-    .updateOne(
-      { _id: 'portfolio', revision },
-      { $set: { published: data, updatedAt: new Date() }, $inc: { revision: 1 } },
-    );
-  if (!result.matchedCount) throw new Error('The draft changed. Reload before publishing.');
+  const result = await db.query(
+    'UPDATE content SET published=$1, updated_at=now(), revision=revision+1 WHERE id=$2 AND revision=$3',
+    [data, 'portfolio', revision],
+  );
+  if (!result.rowCount) throw new Error('The draft changed. Reload before publishing.');
   return revision + 1;
 }
 export interface PrivateContact {
@@ -71,5 +70,8 @@ export interface PrivateContact {
   cvAssetId?: string;
 }
 export async function privateContact() {
-  return (await getDb()).collection<PrivateContact>('private').findOne({ _id: 'contact' });
+  const { rows } = await (
+    await getDb()
+  ).query('SELECT phone, cv_asset_id AS "cvAssetId" FROM private_contact WHERE id=$1', ['contact']);
+  return rows[0] as PrivateContact | undefined;
 }

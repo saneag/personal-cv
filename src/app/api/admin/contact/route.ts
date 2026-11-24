@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isOwner } from '@/lib/auth';
 import { getDb } from '@/lib/db';
-import { privateContact, type PrivateContact } from '@/lib/content';
+import { privateContact } from '@/lib/content';
 import { jsonBody, privateHeaders, sameOrigin } from '@/lib/http';
 export async function GET() {
   if (!(await isOwner()))
@@ -29,9 +29,10 @@ export async function POST(request: Request) {
       .parse(await jsonBody(request, 1000));
     await (
       await getDb()
-    )
-      .collection<PrivateContact>('private')
-      .updateOne({ _id: 'contact' }, { $set: { phone } }, { upsert: true });
+    ).query(
+      'INSERT INTO private_contact(id,phone) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET phone=excluded.phone',
+      ['contact', phone],
+    );
     return Response.json({ ok: true }, { headers: privateHeaders });
   } catch {
     return Response.json(
