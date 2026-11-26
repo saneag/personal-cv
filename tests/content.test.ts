@@ -9,7 +9,7 @@ describe('public content boundary', () => {
   it('has complete translations and four distinct projects', () => {
     const data = portfolioSchema.parse(seed);
     expect(() => validatePublish(data)).not.toThrow();
-    expect(data.projects).toHaveLength(4);
+    expect(data.projects).toHaveLength(6);
   });
   it('rejects private contact fields in public documents', () => {
     expect(portfolioSchema.safeParse({ ...seed, phone: 'private' }).success).toBe(false);

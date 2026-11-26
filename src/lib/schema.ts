@@ -31,7 +31,7 @@ export const projectSchema = z
     decisions: localized,
     lessons: localized,
     stack: z.array(z.string().min(1).max(60)).max(20),
-    repositories: z.array(url).min(1).max(3),
+    repositories: z.array(url).max(3),
     demo: url.or(z.literal('')),
     video: url.or(z.literal('')),
     image: asset,
@@ -77,6 +77,14 @@ export const portfolioSchema = z
         z.object({ title: localized, items: z.array(z.string().min(1).max(80)).max(25) }).strict(),
       )
       .max(10),
+    languages: z
+      .array(z.object({ name: localized, level: localized }).strict())
+      .max(10)
+      .default([]),
+    certifications: z
+      .array(z.object({ name: z.string().min(1).max(120), issuer: z.string().max(120) }).strict())
+      .max(20)
+      .default([]),
     projects: z.array(projectSchema).max(30),
     contact: z.object({ email: z.email(), linkedin: url, github: url }).strict(),
   })

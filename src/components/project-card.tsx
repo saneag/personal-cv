@@ -1,71 +1,51 @@
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { Badge } from '@/components/ui/badge';
 import type { Project, Locale } from '@/lib/schema';
 import { labels, text } from '@/lib/i18n';
-import { ProductPreview } from './product-preview';
+import { SiteThumbnail } from './site-thumbnail';
 export function ProjectCard({
   project,
   locale,
-  index,
   preview = false,
 }: {
   project: Project;
   locale: Locale;
-  index: number;
   preview?: boolean;
 }) {
+  const t = labels[locale];
+  const href = (preview ? '/admin/preview/' : '/') + locale + '/projects/' + project.slug;
   return (
-    <article className="project-row">
-      <Link
-        href={
-          preview
-            ? '/admin/preview/' + locale + '/projects/' + project.slug
-            : '/' + locale + '/projects/' + project.slug
-        }
-        className="project-visual"
-        aria-label={project.name + ' — ' + labels[locale].caseStudy}
-      >
-        <ProductPreview project={project} locale={locale} preview={preview} />
-        <span className="project-open">
-          <ArrowUpRight size={20} />
-        </span>
+    <article className="project-card reveal">
+      <Link href={href} className="project-thumb" aria-label={project.name + ' — ' + t.caseStudy}>
+        <SiteThumbnail project={project} locale={locale} preview={preview} />
       </Link>
-      <div className="project-copy">
-        <div className="eyebrow">
-          <span className="project-index">0{index + 1}</span>
-          {text(project.kind, locale)}
-        </div>
+      <div className="project-info">
+        <div className="eyebrow">{text(project.kind, locale)}</div>
         <h3>
-          <Link
-            href={
-              preview
-                ? '/admin/preview/' + locale + '/projects/' + project.slug
-                : '/' + locale + '/projects/' + project.slug
-            }
-          >
-            {project.name}
-          </Link>
+          <Link href={href}>{project.name}</Link>
         </h3>
         <p>{text(project.summary, locale)}</p>
-        <div className="stack-tags">
-          {project.stack.slice(0, 5).map((s) => (
-            <Badge variant="outline" key={s}>
-              {s}
-            </Badge>
+        <ul className="chip-list">
+          {project.stack.slice(0, 4).map((item) => (
+            <li key={item}>{item}</li>
           ))}
+        </ul>
+        <div className="project-actions">
+          {project.demo ? (
+            <a className="pill-link" href={project.demo} target="_blank" rel="noopener noreferrer">
+              {t.visitSite}
+              <ArrowUpRight size={15} />
+            </a>
+          ) : (
+            <span className="pill-link is-disabled" aria-disabled="true">
+              {t.siteSoon}
+            </span>
+          )}
+          <Link className="text-link" href={href}>
+            {t.caseStudy}
+            <ArrowUpRight size={16} />
+          </Link>
         </div>
-        <Link
-          className="text-link"
-          href={
-            preview
-              ? '/admin/preview/' + locale + '/projects/' + project.slug
-              : '/' + locale + '/projects/' + project.slug
-          }
-        >
-          {labels[locale].caseStudy}
-          <ArrowUpRight size={16} />
-        </Link>
       </div>
     </article>
   );

@@ -11,11 +11,12 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         {t.skip}
       </a>
       <header className="site-header">
-        <div className="shell header-inner">
+        <div className="wrap header-inner">
           <Link href={'/' + locale} className="wordmark" aria-label="Alexandr Garstea home">
             ag<span>.</span>
           </Link>
           <nav className="main-nav" aria-label="Main navigation">
+            <Link href={'/' + locale + '#experience'}>{t.experience}</Link>
             <Link href={'/' + locale + '#work'}>{t.work}</Link>
             <Link href={'/' + locale + '#about'}>{t.about}</Link>
             <Link href={'/' + locale + '#contact'}>

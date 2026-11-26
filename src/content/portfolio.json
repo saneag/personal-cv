@@ -13,8 +13,8 @@
       "ru": "Превращаю сложные идеи в понятные интерфейсы."
     },
     "intro": {
-      "en": "I build React and TypeScript applications with a focus on accessible interfaces, thoughtful architecture, and the details that make a product feel right.",
-      "ro": "Dezvolt aplicații React și TypeScript, cu accent pe interfețe accesibile, arhitectură bine gândită și detaliile care fac un produs plăcut de utilizat.",
+      "en": "I build applications with React and TypeScript, focusing on accessible interfaces, thoughtful architecture, and the details that make a product feel right.",
+      "ro": "Dezvolt aplicații cu React și TypeScript, cu accent pe interfețe accesibile, arhitectură bine gândită și detaliile care fac un produs plăcut de utilizat.",
       "ru": "Создаю приложения на React и TypeScript: доступные интерфейсы, продуманная архитектура и детали, которые делают продукт удобным."
     },
     "about": {
@@ -62,6 +62,21 @@
         "en": "Built responsive applications with React, Next.js, TypeScript, and Tailwind CSS. Worked with Redux Toolkit and TanStack Query, reviewed code, and contributed to .NET features and delivery pipelines.",
         "ro": "Am creat aplicații responsive cu React, Next.js, TypeScript și Tailwind CSS. Am folosit Redux Toolkit și TanStack Query, am revizuit cod și am contribuit la funcționalități .NET și pipeline-uri de livrare.",
         "ru": "Создавал адаптивные приложения на React, Next.js, TypeScript и Tailwind CSS. Работал с Redux Toolkit и TanStack Query, проводил ревью кода и участвовал в разработке .NET-функций и настройке доставки."
+      }
+    },
+    {
+      "company": "Endava",
+      "role": {
+        "en": "Internship Programme · Development",
+        "ro": "Program de internship · Dezvoltare",
+        "ru": "Программа стажировки · Разработка"
+      },
+      "start": "2022-09",
+      "end": "2022-12",
+      "description": {
+        "en": "Spent three months in a team building the frontend of a website under the guidance of a dev lead.",
+        "ro": "Trei luni într-o echipă, unde am dezvoltat partea de frontend a unui site sub îndrumarea unui dev lead.",
+        "ru": "Три месяца работал в команде над frontend-частью сайта под руководством dev lead."
       }
     }
   ],
@@ -311,6 +326,137 @@
       "image": "",
       "featured": false,
       "visible": true
+    },
+    {
+      "slug": "beyond-recruitment",
+      "name": "Beyond Recruitment and Partners",
+      "year": "",
+      "kind": {
+        "en": "Client website",
+        "ro": "Site pentru client",
+        "ru": "Сайт для клиента"
+      },
+      "summary": {
+        "en": "A business-card website built for a real client to explain what they do and what they aim for.",
+        "ro": "Un site de prezentare creat pentru un client real, care explică activitatea și obiectivele acestuia.",
+        "ru": "Сайт-визитка для реального клиента, рассказывающий о его деятельности и целях."
+      },
+      "problem": {
+        "en": "Give a real client a clear online presence that tells visitors what the business does and what its goal is.",
+        "ro": "Oferirea unui client real a unei prezențe online clare, care spune vizitatorilor ce face afacerea și care este scopul ei.",
+        "ru": "Дать реальному клиенту понятное присутствие в сети, которое объясняет посетителям, чем занимается бизнес и какова его цель."
+      },
+      "contribution": {
+        "en": "Built the website for a real client using React.",
+        "ro": "Am construit site-ul pentru un client real folosind React.",
+        "ru": "Создал сайт для реального клиента на React."
+      },
+      "decisions": {
+        "en": "The backend is limited to a single email service, called when a visitor submits the contact form.",
+        "ro": "Backend-ul se limitează la un singur serviciu de email, apelat când un vizitator trimite formularul de contact.",
+        "ru": "Backend ограничен одним почтовым сервисом, который вызывается при отправке формы обратной связи."
+      },
+      "lessons": {
+        "en": "A project for a real client, where the goal was to inform visitors clearly about what the business does.",
+        "ro": "Un proiect pentru un client real, în care scopul a fost să informez clar vizitatorii despre activitatea afacerii.",
+        "ru": "Проект для реального клиента, где цель — понятно рассказать посетителям, чем занимается бизнес."
+      },
+      "stack": ["React", "Email service"],
+      "repositories": [],
+      "demo": "https://beyond-recruitment.net/",
+      "video": "",
+      "image": "",
+      "featured": true,
+      "visible": true
+    },
+    {
+      "slug": "dream-car",
+      "name": "Dream Car",
+      "year": "2022",
+      "kind": {
+        "en": "University team project",
+        "ro": "Proiect universitar în echipă",
+        "ru": "Университетский командный проект"
+      },
+      "summary": {
+        "en": "A team project built around sorting, encoding and searching algorithms, later ported to React.",
+        "ro": "Un proiect de echipă construit în jurul algoritmilor de sortare, codificare și căutare, portat ulterior în React.",
+        "ru": "Командный проект на основе алгоритмов сортировки, кодирования и поиска, позже перенесённый на React."
+      },
+      "problem": {
+        "en": "Apply the algorithms chosen by the team, such as sorting, encoding and searching, in a real application.",
+        "ro": "Aplicarea într-o aplicație reală a algoritmilor aleși de echipă: sortare, codificare și căutare.",
+        "ru": "Применить выбранные командой алгоритмы — сортировку, кодирование и поиск — в реальном приложении."
+      },
+      "contribution": {
+        "en": "Worked in a team of three as both frontend and backend developer, while teammates implemented the algorithms and wrote the documentation. The first version used only HTML, JavaScript and SCSS; I later ported it to React.",
+        "ro": "Am lucrat într-o echipă de trei persoane ca dezvoltator frontend și backend, în timp ce colegii au implementat algoritmii și au scris documentația. Prima versiune folosea doar HTML, JavaScript și SCSS; ulterior am portat-o în React.",
+        "ru": "Работал в команде из трёх человек как frontend- и backend-разработчик, пока коллеги реализовывали алгоритмы и писали документацию. Первая версия использовала только HTML, JavaScript и SCSS; позже я перенёс её на React."
+      },
+      "decisions": {
+        "en": "React on the frontend, Node.js with Express on the backend, and MongoDB as the database.",
+        "ro": "React pentru frontend, Node.js cu Express pentru backend și MongoDB ca bază de date.",
+        "ru": "React на frontend, Node.js с Express на backend и MongoDB в качестве базы данных."
+      },
+      "lessons": {
+        "en": "The project began with plain HTML, JavaScript and SCSS and was ported to React once I had learned the framework.",
+        "ro": "Proiectul a început cu HTML, JavaScript și SCSS simple și a fost portat în React după ce am învățat framework-ul.",
+        "ru": "Проект начинался с чистых HTML, JavaScript и SCSS и был перенесён на React, когда я освоил фреймворк."
+      },
+      "stack": ["React", "Node.js", "Express", "MongoDB", "SCSS"],
+      "repositories": [
+        "https://github.com/saneag/dream-car-v2-front-end",
+        "https://github.com/saneag/dream-car-v2-back-end"
+      ],
+      "demo": "https://dream-car.vercel.app/",
+      "video": "https://www.youtube.com/watch?v=V0geg7-kET4",
+      "image": "",
+      "featured": false,
+      "visible": true
+    }
+  ],
+  "languages": [
+    {
+      "name": {
+        "en": "Romanian",
+        "ro": "Română",
+        "ru": "Румынский"
+      },
+      "level": {
+        "en": "Native",
+        "ro": "Limbă maternă",
+        "ru": "Родной"
+      }
+    },
+    {
+      "name": {
+        "en": "Russian",
+        "ro": "Rusă",
+        "ru": "Русский"
+      },
+      "level": {
+        "en": "C2 · Proficient",
+        "ro": "C2 · Avansat",
+        "ru": "C2 · Свободное владение"
+      }
+    },
+    {
+      "name": {
+        "en": "English",
+        "ro": "Engleză",
+        "ru": "Английский"
+      },
+      "level": {
+        "en": "B2 · Independent",
+        "ro": "B2 · Independent",
+        "ru": "B2 · Самостоятельное владение"
+      }
+    }
+  ],
+  "certifications": [
+    {
+      "name": "Advanced React",
+      "issuer": "Coursera"
     }
   ]
 }

@@ -24,6 +24,8 @@ const titles: Record<string, string> = {
   experience: 'Experience',
   skills: 'Skills',
   education: 'Education',
+  languages: 'Languages',
+  certifications: 'Certifications',
   contact: 'Public contact',
   private: 'Private contact & CV',
 };
@@ -178,7 +180,11 @@ export function AdminEditor({
                       ? initial.experience[0]
                       : key === 'skills'
                         ? initial.skills[0]
-                        : '');
+                        : key === 'languages'
+                          ? initial.languages[0]
+                          : key === 'certifications'
+                            ? initial.certifications[0]
+                            : '');
                 update(path, [...value, blank(template)]);
               }}
             >

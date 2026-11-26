@@ -1,11 +1,12 @@
 import { headers } from 'next/headers';
 import type { Metadata } from 'next';
 import './globals.css';
+import './site.css';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
   title: { default: 'Alexandr Garstea — Frontend Developer', template: '%s · Alexandr Garstea' },
   description:
-    'Frontend developer building accessible React and TypeScript applications. Based in Chișinău, Moldova.',
+    'Frontend developer building accessible applications with React and TypeScript. Based in Chișinău, Moldova.',
   icons: { icon: '/icon.svg' },
 };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

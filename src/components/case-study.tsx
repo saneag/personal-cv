@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { Badge } from './ui/badge';
-import { ProductPreview } from './product-preview';
+import { SiteThumbnail } from './site-thumbnail';
 import { SiteHeader } from './site-header';
 import { DocumentLanguage } from './document-language';
 import type { Portfolio, Project, Locale } from '@/lib/schema';
@@ -31,7 +31,7 @@ export function CaseStudy({
         </div>
       )}
       <SiteHeader locale={locale} />
-      <main id="main" className="case-page shell">
+      <main id="main" className="case-page wrap">
         <Link href={prefix + '/' + locale + '#work'} className="case-back">
           <ArrowLeft size={13} />
           {t.back}
@@ -39,7 +39,7 @@ export function CaseStudy({
         <div className="case-heading">
           <div>
             <div className="eyebrow">
-              {text(project.kind, locale)} / {project.year}
+              {[text(project.kind, locale), project.year].filter(Boolean).join(' / ')}
             </div>
             <h1>{project.name}</h1>
           </div>
@@ -85,7 +85,9 @@ export function CaseStudy({
             </div>
           </div>
         </div>
-        <ProductPreview project={project} locale={locale} preview={preview} />
+        <div className="case-visual">
+          <SiteThumbnail project={project} locale={locale} preview={preview} priority />
+        </div>
         <div className="case-body">
           <aside>
             <div className="eyebrow">{t.stack}</div>
