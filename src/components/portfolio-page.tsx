@@ -6,6 +6,7 @@ import { labels, text } from '@/lib/i18n';
 import { SiteHeader } from './site-header';
 import { ProjectCard } from './project-card';
 import { ContactActions } from './contact-actions';
+import { HomeLink } from './home-link';
 import { DocumentLanguage } from './document-language';
 export function PortfolioPage({
   data,
@@ -179,9 +180,9 @@ export function PortfolioPage({
       </main>
       <footer className="site-footer">
         <div className="wrap">
-          <Link className="wordmark" href={'/' + locale}>
+          <HomeLink className="wordmark" href={'/' + locale}>
             ag<span>.</span>
-          </Link>
+          </HomeLink>
           <span>
             © {new Date().getFullYear()} {data.profile.name}
           </span>

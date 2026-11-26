@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HomeLink } from './home-link';
 import { ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@/lib/schema';
 import { labels } from '@/lib/i18n';
@@ -12,9 +13,9 @@ export function SiteHeader({ locale }: { locale: Locale }) {
       </a>
       <header className="site-header">
         <div className="wrap header-inner">
-          <Link href={'/' + locale} className="wordmark" aria-label="Alexandr Garstea home">
+          <HomeLink href={'/' + locale} className="wordmark" aria-label="Alexandr Garstea home">
             ag<span>.</span>
-          </Link>
+          </HomeLink>
           <nav className="main-nav" aria-label="Main navigation">
             <Link href={'/' + locale + '#experience'}>{t.experience}</Link>
             <Link href={'/' + locale + '#work'}>{t.work}</Link>
