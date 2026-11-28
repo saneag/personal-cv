@@ -1,6 +1,8 @@
 import sharp from 'sharp';
 import { isOwner } from '@/lib/auth';
 import { storeAsset, getDb } from '@/lib/db';
+import { CV_TAG } from '@/lib/content';
+import { revalidateTag } from 'next/cache';
 import { jsonBody, privateHeaders, sameOrigin } from '@/lib/http';
 import { detectUpload } from '@/lib/uploads';
 import { z } from 'zod';
@@ -41,11 +43,13 @@ export async function POST(request: Request) {
       type = 'image/webp';
     }
     const id = await storeAsset(bytes, kind, type);
-    if (kind === 'cv')
+    if (kind === 'cv') {
       await db.query(
         'INSERT INTO private_contact(id,cv_asset_id) VALUES($1,$2) ON CONFLICT(id) DO UPDATE SET cv_asset_id=excluded.cv_asset_id',
         ['contact', id],
       );
+      revalidateTag(CV_TAG, { expire: 0 });
+    }
     await db.query('DELETE FROM upload_parts WHERE upload_id=$1', [uploadId]);
     return Response.json({ id }, { headers: privateHeaders });
   } catch (error) {

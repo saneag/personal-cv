@@ -5,7 +5,14 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Pool } from 'pg';
 import { getDb, migrate, readAsset, storeAsset } from '../src/lib/db';
-import { getDraft, publishDraft, resetDraft, saveDraft, starter } from '../src/lib/content';
+import {
+  cvStored,
+  getDraft,
+  publishDraft,
+  resetDraft,
+  saveDraft,
+  starter,
+} from '../src/lib/content';
 import { consumeDownloadGrant, issueDownloadGrant } from '../src/lib/verification';
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) throw new Error('Set a development DATABASE_URL');
@@ -45,6 +52,11 @@ try {
   assert.equal((await getDraft()).data.profile.name, edited.profile.name);
   const bytes = Buffer.from('%PDF-test');
   const id = await storeAsset(bytes, 'cv', 'application/pdf');
+  assert.equal(await cvStored(), false);
+  await db.query("INSERT INTO private_contact(id,phone) VALUES('contact','+373 600 00 000')");
+  assert.equal(await cvStored(), false);
+  await db.query("UPDATE private_contact SET cv_asset_id=$1 WHERE id='contact'", [id]);
+  assert.equal(await cvStored(), true);
   assert.deepEqual((await readAsset(id, 'cv'))?.bytes, bytes);
   assert.equal(await readAsset(id, 'image'), null);
   await assert.rejects(readAsset('../escape', 'cv'));

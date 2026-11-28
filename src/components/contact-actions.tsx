@@ -32,7 +32,15 @@ function loadTurnstile() {
     document.head.appendChild(s);
   }));
 }
-export function ContactActions({ locale, email }: { locale: Locale; email: string }) {
+export function ContactActions({
+  locale,
+  email,
+  hasCv,
+}: {
+  locale: Locale;
+  email: string;
+  hasCv: boolean;
+}) {
   const t = labels[locale];
   const [copied, setCopied] = useState(false);
   const [action, setAction] = useState<'phone' | 'cv' | null>(null);
@@ -144,10 +152,12 @@ export function ContactActions({ locale, email }: { locale: Locale; email: strin
             {t.phone}
           </Button>
         )}
-        <Button variant="ghost" onClick={() => open('cv')}>
-          <Download size={15} />
-          {t.cv}
-        </Button>
+        {hasCv && (
+          <Button variant="ghost" onClick={() => open('cv')}>
+            <Download size={15} />
+            {t.cv}
+          </Button>
+        )}
       </div>
       <p className="sr-only" aria-live="polite">
         {copied ? t.copied : !action ? message : ''}
@@ -165,10 +175,14 @@ export function ContactActions({ locale, email }: { locale: Locale; email: strin
         <button className="dialog-close" onClick={close} aria-label={t.close}>
           <X size={20} />
         </button>
-        <h2 id="verification-title">{action === 'cv' ? t.cv : t.phone}</h2>
-        <p>{t.verify}</p>
-        <div ref={widget} />
-        <p role="status">{busy ? t.loading : message}</p>
+        <h2 id="verification-title" className="dialog-title">
+          {action === 'cv' ? t.cv : t.phone}
+        </h2>
+        <p className="dialog-text">{t.verify}</p>
+        <div ref={widget} className="dialog-widget" />
+        <p role="status" className="dialog-status">
+          {busy ? t.loading : message}
+        </p>
         <small>{t.privateNote}</small>
       </dialog>
     </>

@@ -12,10 +12,12 @@ export function PortfolioPage({
   data,
   locale,
   preview = false,
+  hasCv = false,
 }: {
   data: Portfolio;
   locale: Locale;
   preview?: boolean;
+  hasCv?: boolean;
 }) {
   const t = labels[locale];
   const featured = data.projects.filter((p) => p.visible && p.featured);
@@ -163,7 +165,7 @@ export function PortfolioPage({
               {data.contact.email}
               <ArrowUpRight size={22} />
             </a>
-            <ContactActions locale={locale} email={data.contact.email} />
+            <ContactActions locale={locale} email={data.contact.email} hasCv={hasCv} />
           </div>
         </section>
       </main>

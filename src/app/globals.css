@@ -129,39 +129,74 @@ select:focus-visible {
 
 .verification-dialog {
   margin: auto;
-  padding: 35px;
+  padding: 32px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 16px;
   max-width: 420px;
   width: calc(100% - 32px);
   background: var(--background);
   color: var(--foreground);
+  text-align: center;
 }
 .verification-dialog::backdrop {
   background: #1c251d80;
   backdrop-filter: blur(4px);
 }
-.verification-dialog h2 {
-  font-size: 24px;
-  letter-spacing: -0.03em;
-  padding-right: 20px;
+.verification-dialog .dialog-title {
+  max-width: none;
+  margin: 0;
+  padding-inline: 36px;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  text-wrap: balance;
 }
-.verification-dialog p {
+.verification-dialog .dialog-text {
+  max-width: none;
+  margin: 8px 0 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.verification-dialog .dialog-widget {
+  display: flex;
+  justify-content: center;
+  min-height: 65px;
+  margin-top: 20px;
+}
+.verification-dialog .dialog-status {
+  max-width: none;
+  min-height: 18px;
+  margin: 12px 0 0;
   font-size: 13px;
-  line-height: 1.7;
-  margin: 17px 0;
+  line-height: 1.4;
   color: var(--muted);
 }
 .verification-dialog small {
-  font-size: 10px;
+  display: block;
+  margin-top: 16px;
+  font-size: 12px;
   color: var(--muted);
 }
 .dialog-close {
   position: absolute;
-  right: 17px;
-  top: 17px;
-  background: none;
+  right: 20px;
+  top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
   border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+}
+.dialog-close:hover {
+  background: var(--paper-alt);
+  color: var(--foreground);
 }
 .preview-banner {
   background: #263ed3;

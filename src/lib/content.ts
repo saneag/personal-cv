@@ -96,3 +96,14 @@ export async function privateContact() {
   ).query('SELECT phone, cv_asset_id AS "cvAssetId" FROM private_contact WHERE id=$1', ['contact']);
   return rows[0] as PrivateContact | undefined;
 }
+export const CV_TAG = 'private-cv';
+export async function cvStored() {
+  if (!databaseConfigured()) return false;
+  const {
+    rows: [row],
+  } = await (
+    await getDb()
+  ).query('SELECT cv_asset_id IS NOT NULL AS stored FROM private_contact WHERE id=$1', ['contact']);
+  return Boolean(row?.stored);
+}
+export const hasCv = unstable_cache(cvStored, [CV_TAG], { tags: [CV_TAG], revalidate: 3600 });

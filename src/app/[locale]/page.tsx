@@ -1,5 +1,5 @@
 import { notFound } from 'next/navigation';
-import { getPortfolio } from '@/lib/content';
+import { getPortfolio, hasCv } from '@/lib/content';
 import { isLocale } from '@/lib/schema';
 import { PortfolioPage } from '@/components/portfolio-page';
 import { pageMetadata, personJsonLd, jsonLd } from '@/lib/seo';
@@ -18,7 +18,7 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: jsonLd(personJsonLd(data)) }}
       />
-      <PortfolioPage data={data} locale={locale} />
+      <PortfolioPage data={data} locale={locale} hasCv={await hasCv()} />
     </>
   );
 }
