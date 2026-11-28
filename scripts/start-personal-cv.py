@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 UNIT = 'personal-cv-tunnel.service'
 ENV = ROOT / '.env.production'
+PUBLIC_URL = 'https://sanea.dev'
 def run(args, **kw):
     return subprocess.run(args, check=True, cwd=ROOT, **kw)
 def output(args):
@@ -19,10 +20,10 @@ def main():
     action=sys.argv[1] if len(sys.argv)>1 else 'start'
     compose=['docker','compose','--env-file',str(ENV)]
     if action=='status':
-        run(compose+['ps']); print(tunnel_url() or 'No public tunnel'); return
+        run(compose+['ps']); print(PUBLIC_URL); return
     if action=='logs': run(compose+['logs','--tail=100']); return
     if action=='stop':
-        run(compose+['stop']); subprocess.run(['systemctl','stop',UNIT]); return
+        run(compose+['stop']); return
     if action not in ('start','restart'): raise RuntimeError('Use start, restart, status, logs, or stop')
     owner=pwd.getpwuid(ROOT.stat().st_uid).pw_name
     git=['runuser','-u',owner,'--','git','-C',str(ROOT)]
@@ -45,15 +46,9 @@ def main():
                     sock.bind(('127.0.0.1',port)); break
                 except OSError: port+=1
     settings['WEB_PORT']=str(port)
-    url=tunnel_url()
-    active=subprocess.run(['systemctl','is-active','--quiet',UNIT]).returncode == 0
-    if not url or not active or port != previous_port:
-        subprocess.run(['systemctl','stop',UNIT],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        run(['systemd-run','--unit='+UNIT,'--collect','--property=Restart=always','--property=RestartSec=5','/usr/local/bin/cloudflared','tunnel','--url','http://127.0.0.1:'+str(port),'--no-autoupdate'])
-        for _ in range(120):
-            time.sleep(1); url=tunnel_url()
-            if url: break
-        if not url: raise RuntimeError('Tunnel URL unavailable; inspect journalctl -u '+UNIT)
+    url=PUBLIC_URL
+    # Temporary quick tunnel, replaced by the named tunnel:
+    # systemd-run --unit=personal-cv-tunnel.service cloudflared tunnel --url http://127.0.0.1:<port>
     settings['NEXT_PUBLIC_SITE_URL']=url
     settings['NEXTAUTH_URL']=url
     ENV.write_text(''.join(k+'='+v+'\n' for k,v in settings.items())); ENV.chmod(0o600)
