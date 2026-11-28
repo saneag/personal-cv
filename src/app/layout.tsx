@@ -1,4 +1,4 @@
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import type { Metadata } from 'next';
 import './globals.css';
 import './site.css';
@@ -11,8 +11,10 @@ export const metadata: Metadata = {
 };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = (await headers()).get('x-portfolio-locale') || 'en';
+  const preference = (await cookies()).get('theme')?.value;
+  const theme = preference === 'light' || preference === 'dark' ? preference : undefined;
   return (
-    <html lang={locale} data-scroll-behavior="smooth">
+    <html lang={locale} data-scroll-behavior="smooth" data-theme={theme}>
       <body>{children}</body>
     </html>
   );

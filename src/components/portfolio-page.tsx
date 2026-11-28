@@ -38,8 +38,8 @@ export function PortfolioPage({
           <div className="hero-glow" aria-hidden="true" />
           <div className="hero-content">
             <div className="hero-kicker">
-              <span className="status-dot" />
-              {text(data.profile.availability, locale)}
+              <span className="status-dot" data-available={data.profile.available} />
+              {data.profile.available ? t.availableStatus : t.unavailableStatus}
             </div>
             <div className="hero-identity">
               {data.profile.name}
@@ -104,19 +104,39 @@ export function PortfolioPage({
                   ))}
                 </ol>
               </div>
-              {data.languages.length > 0 && (
-                <div className="tile tile-lang reveal">
-                  <div className="eyebrow">{t.languages}</div>
-                  <dl>
-                    {data.languages.map((l) => (
-                      <div key={l.name.en}>
-                        <dt>{text(l.name, locale)}</dt>
-                        <dd>{text(l.level, locale)}</dd>
-                      </div>
-                    ))}
-                  </dl>
+              <div className="tile tile-lang reveal">
+                {data.languages.length > 0 && (
+                  <>
+                    <div className="eyebrow">{t.languages}</div>
+                    <dl>
+                      {data.languages.map((l) => (
+                        <div key={l.name.en}>
+                          <dt>{text(l.name, locale)}</dt>
+                          <dd>{text(l.level, locale)}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </>
+                )}
+                <div className="education-details">
+                  <div className="eyebrow">{t.education}</div>
+                  <strong>{data.education.school}</strong>
+                  <span>
+                    {text(data.education.degree, locale)} · {data.education.period}
+                  </span>
+                  {data.certifications.length > 0 && (
+                    <>
+                      <div className="eyebrow">{t.certifications}</div>
+                      {data.certifications.map((c) => (
+                        <div key={c.name}>
+                          <strong>{c.name}</strong>
+                          <span>{c.issuer}</span>
+                        </div>
+                      ))}
+                    </>
+                  )}
                 </div>
-              )}
+              </div>
             </div>
           </div>
         </section>
@@ -131,37 +151,6 @@ export function PortfolioPage({
               {[...featured, ...earlier].map((p) => (
                 <ProjectCard key={p.slug} project={p} locale={locale} preview={preview} />
               ))}
-            </div>
-          </div>
-        </section>
-        <section id="about" className="about-section">
-          <div className="wrap">
-            <header className="section-head">
-              <div className="eyebrow">{t.about}</div>
-              <h2>{t.background}</h2>
-            </header>
-            <div className="bento">
-              <div className="tile tile-about reveal">
-                <p>{text(data.profile.about, locale)}</p>
-              </div>
-              <div className="tile tile-edu reveal">
-                <div className="eyebrow">{t.education}</div>
-                <strong>{data.education.school}</strong>
-                <span>
-                  {text(data.education.degree, locale)} · {data.education.period}
-                </span>
-                {data.certifications.length > 0 && (
-                  <>
-                    <div className="eyebrow">{t.certifications}</div>
-                    {data.certifications.map((c) => (
-                      <div key={c.name}>
-                        <strong>{c.name}</strong>
-                        <span>{c.issuer}</span>
-                      </div>
-                    ))}
-                  </>
-                )}
-              </div>
             </div>
           </div>
         </section>

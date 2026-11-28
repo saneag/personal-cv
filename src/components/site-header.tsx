@@ -4,6 +4,7 @@ import { ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@/lib/schema';
 import { labels } from '@/lib/i18n';
 import { LanguageSwitcher } from './language-switcher';
+import { ThemeToggle } from './theme-toggle';
 export function SiteHeader({ locale }: { locale: Locale }) {
   const t = labels[locale];
   return (
@@ -19,13 +20,15 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <nav className="main-nav" aria-label="Main navigation">
             <Link href={'/' + locale + '#experience'}>{t.experience}</Link>
             <Link href={'/' + locale + '#work'}>{t.work}</Link>
-            <Link href={'/' + locale + '#about'}>{t.about}</Link>
             <Link href={'/' + locale + '#contact'}>
               {t.contact}
               <ArrowUpRight size={13} />
             </Link>
           </nav>
-          <LanguageSwitcher locale={locale} />
+          <div className="header-controls">
+            <ThemeToggle locale={locale} />
+            <LanguageSwitcher locale={locale} />
+          </div>
         </div>
       </header>
     </>

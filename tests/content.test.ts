@@ -33,6 +33,24 @@ describe('public content boundary', () => {
     expect(() => validatePublish(data)).toThrow('Missing translation');
   });
 });
+describe('profile availability', () => {
+  const withProfile = (extra: Record<string, unknown>) => ({
+    ...seed,
+    profile: { ...seed.profile, ...extra },
+  });
+  it('treats legacy availability text as available and drops it', () => {
+    const result = portfolioSchema.safeParse(
+      withProfile({ available: undefined, availability: { en: 'Open to work', ro: '', ru: '' } }),
+    );
+    expect(result.success).toBe(true);
+    expect(result.data?.profile.available).toBe(true);
+    expect(result.data && 'availability' in result.data.profile).toBe(false);
+  });
+  it('keeps an unavailable status and rejects non-boolean values', () => {
+    expect(portfolioSchema.parse(withProfile({ available: false })).profile.available).toBe(false);
+    expect(portfolioSchema.safeParse(withProfile({ available: 'yes' })).success).toBe(false);
+  });
+});
 describe('request and asset boundaries', () => {
   it('rejects HTML disguised as an image', () => {
     expect(detectUpload(Buffer.from('<svg onload="alert(1)"></svg>'))).toBeNull();

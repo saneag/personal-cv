@@ -1,24 +1,25 @@
 @import '@fontsource-variable/inter';
 @import 'tailwindcss';
+@import 'tw-animate-css';
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--primary);
   --color-primary-foreground: #fff;
-  --color-secondary: #f5f5f7;
-  --color-secondary-foreground: #1d1d1f;
-  --color-muted: #f5f5f7;
-  --color-muted-foreground: #6e6e73;
-  --color-accent: #f5f5f7;
-  --color-accent-foreground: #1d1d1f;
-  --color-destructive: #b42318;
-  --color-border: #d2d2d7;
-  --color-input: #d2d2d7;
-  --color-ring: #0071e3;
-  --color-card: #fff;
-  --color-card-foreground: #1d1d1f;
-  --color-popover: #fff;
-  --color-popover-foreground: #1d1d1f;
+  --color-secondary: var(--paper-alt);
+  --color-secondary-foreground: var(--foreground);
+  --color-muted: var(--paper-alt);
+  --color-muted-foreground: var(--muted);
+  --color-accent: var(--paper-alt);
+  --color-accent-foreground: var(--foreground);
+  --color-destructive: light-dark(#b42318, #ff6961);
+  --color-border: var(--line);
+  --color-input: var(--line);
+  --color-ring: var(--link);
+  --color-card: var(--paper);
+  --color-card-foreground: var(--foreground);
+  --color-popover: var(--paper);
+  --color-popover-foreground: var(--foreground);
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 18px;
@@ -27,12 +28,20 @@
   --font-heading: var(--font-sans);
 }
 :root {
-  --background: #fff;
-  --foreground: #1d1d1f;
+  color-scheme: light dark;
+  --background: light-dark(#fff, #101011);
+  --foreground: light-dark(#1d1d1f, #f5f5f7);
   --primary: #0071e3;
   --blue: #0071e3;
-  --line: #d2d2d7;
-  --muted: #6e6e73;
+  --line: light-dark(#d2d2d7, #38383a);
+  --muted: light-dark(#6e6e73, #a1a1a6);
+  --selection: light-dark(#cce5ff, #264c75);
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 * {
   box-sizing: border-box;
@@ -73,14 +82,15 @@ button:disabled {
   cursor: not-allowed;
 }
 ::selection {
-  background: #cce5ff;
+  background: var(--selection);
+  color: var(--foreground);
 }
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid #0071e3;
+  outline: 3px solid var(--link);
   outline-offset: 5px;
 }
 .wordmark {
@@ -106,7 +116,7 @@ select:focus-visible {
 .error-page p {
   font-size: 17px;
   line-height: 1.7;
-  color: #6e6e73;
+  color: var(--muted);
   margin-bottom: 20px;
 }
 .uploaded {
@@ -214,8 +224,8 @@ select:focus-visible {
   color: var(--muted);
 }
 .setup-note {
-  background: #edf0e6;
-  border: 1px solid #dbe0d2;
+  background: light-dark(#edf0e6, #1c1c1e);
+  border: 1px solid light-dark(#dbe0d2, #38383a);
   border-radius: 8px;
   padding: 20px;
   font-size: 13px;
@@ -234,13 +244,32 @@ select:focus-visible {
   flex-shrink: 0;
   border-right: 1px solid var(--line);
   padding: 32px 22px;
-  background: #eeefe7;
+  background: light-dark(#eeefe7, #161617);
   display: flex;
   flex-direction: column;
   gap: 28px;
   position: sticky;
   top: 0;
   height: 100vh;
+}
+.admin-sidebar-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.admin-theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--foreground);
+}
+.admin-theme-toggle:hover {
+  background: var(--paper);
 }
 .admin-sidebar > small {
   font-size: 9px;
@@ -259,11 +288,11 @@ select:focus-visible {
   border: 0;
   background: transparent;
   border-radius: 5px;
-  color: #68705e;
+  color: light-dark(#68705e, #a1a1a6);
 }
 .admin-sidebar nav button[aria-current] {
-  background: #dfe5d5;
-  color: #283b21;
+  background: light-dark(#dfe5d5, #2c2c2e);
+  color: light-dark(#283b21, #f5f5f7);
 }
 .admin-sidebar > [data-slot='button'] {
   margin-top: auto;
@@ -283,7 +312,7 @@ select:focus-visible {
   align-items: center;
   position: sticky;
   top: 0;
-  background: #f8f8f3f5;
+  background: light-dark(#f8f8f3f5, #161617f5);
   backdrop-filter: blur(8px);
   z-index: 5;
 }
@@ -324,18 +353,6 @@ select:focus-visible {
   margin-right: 9px;
   color: var(--muted);
 }
-.admin-language > button {
-  border: 1px solid var(--line);
-  padding: 5px 9px;
-  border-radius: 4px;
-  background: transparent;
-  font-size: 10px;
-}
-.admin-language > button[aria-pressed='true'] {
-  background: var(--blue);
-  color: #fff;
-  border-color: var(--blue);
-}
 .admin-language > small {
   color: var(--muted);
   margin-left: auto;
@@ -351,19 +368,29 @@ select:focus-visible {
   font-size: 12px;
   font-weight: 500;
 }
-.admin-field > label > span {
-  margin-left: auto;
-  font-size: 9px;
-  color: var(--blue);
-}
+
 .admin-field small {
   font-size: 10px;
   color: var(--muted);
 }
 .admin-field input,
-.admin-field textarea {
-  background: #fff;
+.admin-field textarea,
+.admin-field [data-slot='popover-trigger'],
+.admin-field [data-slot='select-trigger'] {
+  background: var(--paper);
   font-size: 13px;
+}
+.admin-field [data-slot='popover-trigger'],
+.admin-field [data-slot='select-trigger'] {
+  border-color: var(--line);
+}
+.admin-field-row {
+  display: flex;
+  gap: 8px;
+}
+.admin-field-row > input {
+  flex: 1;
+  min-width: 0;
 }
 .admin-field textarea {
   min-height: 80px;
@@ -386,7 +413,7 @@ select:focus-visible {
 }
 .admin-item {
   padding: 24px;
-  background: #fff;
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 8px;
   margin-bottom: 20px;
@@ -401,6 +428,13 @@ select:focus-visible {
 .admin-item-controls > strong {
   margin-right: auto;
   font-size: 14px;
+}
+.admin-item[data-state='closed'] > .admin-item-controls {
+  margin-bottom: 0;
+}
+.admin-item-controls > h3 {
+  flex: 1;
+  min-width: 0;
 }
 .admin-item-controls [data-slot='button'] {
   width: 28px;
@@ -421,15 +455,17 @@ select:focus-visible {
 .admin-list-item > .admin-field > label {
   display: none;
 }
-.admin-checkbox {
+.admin-switch {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   font-size: 12px;
   margin: 0 24px 20px 0;
 }
-.admin-error,
-.admin-success {
+.admin-body > [data-slot='alert'] {
+  margin-bottom: 22px;
+}
+.admin-error {
   padding: 14px 18px;
   border-radius: 6px;
   margin-bottom: 22px;
@@ -437,14 +473,8 @@ select:focus-visible {
   line-height: 1.8;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
-}
-.admin-error {
-  background: #fae9e4;
-  color: #9d3628;
-}
-.admin-success {
-  background: #e8f0df;
-  color: #465f30;
+  background: light-dark(#fae9e4, #3d211e);
+  color: light-dark(#9d3628, #ffb4a8);
 }
 .admin-thumbnail {
   max-height: 220px;

@@ -6,9 +6,9 @@ import { AdminLogin } from '@/components/admin-login';
 export default async function AdminPage({
   searchParams,
 }: {
-  searchParams: Promise<{ error?: string }>;
+  searchParams: Promise<{ error?: string; section?: string }>;
 }) {
-  const { error } = await searchParams;
+  const { error, section } = await searchParams;
   if (!authConfigured() || !(await isOwner()))
     return <AdminLogin configured={authConfigured()} denied={Boolean(error)} />;
   if (!databaseConfigured())
@@ -19,13 +19,15 @@ export default async function AdminPage({
       </div>
     );
   try {
-    const { data, revision } = await getDraft();
+    const { data, published, revision } = await getDraft();
     const contact = await privateContact();
     return (
       <AdminEditor
         initial={data}
+        initialPublished={published}
         initialRevision={revision}
         initialPhone={contact?.phone || ''}
+        initialSection={section || 'profile'}
         hasCv={Boolean(contact?.cvAssetId)}
       />
     );

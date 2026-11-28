@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { isOwner } from '@/lib/auth';
-import { getDraft, saveDraft, publishDraft } from '@/lib/content';
+import { getDraft, saveDraft, publishDraft, resetDraft } from '@/lib/content';
 import { portfolioSchema } from '@/lib/schema';
 import { jsonBody, privateHeaders, sameOrigin } from '@/lib/http';
 import { revalidateTag } from 'next/cache';
@@ -31,8 +31,11 @@ export async function POST(request: Request) {
           revision: z.number().int().nonnegative(),
         }),
         z.object({ action: z.literal('publish'), revision: z.number().int().nonnegative() }),
+        z.object({ action: z.literal('reset'), revision: z.number().int().nonnegative() }),
       ])
       .parse(await jsonBody(request));
+    if (input.action === 'reset')
+      return Response.json(await resetDraft(input.revision), { headers: privateHeaders });
     const revision =
       input.action === 'save'
         ? await saveDraft(input.data, input.revision)

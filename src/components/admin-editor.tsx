@@ -1,23 +1,70 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { signOut } from 'next-auth/react';
 import {
   ArrowDown,
   ArrowUp,
   Check,
+  CircleAlert,
+  CircleCheck,
+  CircleX,
   ExternalLink,
   LogOut,
   Plus,
+  Redo2,
+  RotateCcw,
   Save,
   Trash2,
+  Undo2,
   Upload,
 } from 'lucide-react';
 import type { Portfolio, Locale } from '@/lib/schema';
+import { canMerge, emptyHistory, record, redo, undo, type History } from '@/lib/history';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from './ui/accordion';
+import { Alert, AlertDescription } from './ui/alert';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from './ui/alert-dialog';
+import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
+import { Switch } from './ui/switch';
+import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { languageLevels, matchLevel } from '@/lib/language-levels';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { MonthPicker } from './month-picker';
+import { ThemeToggle } from './theme-toggle';
 type Path = (string | number)[];
+interface Confirmation {
+  title: string;
+  description: string;
+  action: string;
+  run: () => unknown;
+  alternative?: { label: string; run: () => void };
+}
+function Hint({ text, children }: { text?: string; children: React.ReactNode }) {
+  if (!text) return children;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="inline-flex" tabIndex={0}>
+          {children}
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>{text}</TooltipContent>
+    </Tooltip>
+  );
+}
 const titles: Record<string, string> = {
   profile: 'Introduction',
   projects: 'Projects',
@@ -29,7 +76,28 @@ const titles: Record<string, string> = {
   contact: 'Public contact',
   private: 'Private contact & CV',
 };
+const accordionKeys = ['projects', 'languages', 'skills', 'experience', 'certifications'];
 const human = (s: string) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
+function entrySubtitle(item: unknown) {
+  const { role, issuer } = item as { role?: { en?: unknown }; issuer?: unknown };
+  if (typeof role?.en === 'string') return role.en;
+  return typeof issuer === 'string' ? issuer : '';
+}
+function entryTitle(item: unknown, index: number) {
+  const entry = item as { name?: unknown; company?: unknown; title?: unknown };
+  for (const value of [entry.name, entry.company, entry.title]) {
+    if (typeof value === 'string' && value) return value;
+    if (
+      value &&
+      typeof value === 'object' &&
+      'en' in value &&
+      typeof value.en === 'string' &&
+      value.en
+    )
+      return value.en;
+  }
+  return 'Entry ' + (index + 1);
+}
 function blank(value: unknown): unknown {
   if (typeof value === 'string') return '';
   if (typeof value === 'boolean') return true;
@@ -69,41 +137,84 @@ async function uploadFile(file: File, kind: 'image' | 'cv') {
 }
 export function AdminEditor({
   initial,
+  initialPublished,
   initialRevision,
   initialPhone,
+  initialSection,
   hasCv,
 }: {
   initial: Portfolio;
+  initialPublished: Portfolio;
   initialRevision: number;
   initialPhone: string;
+  initialSection: string;
   hasCv: boolean;
 }) {
   const [data, setData] = useState(initial);
+  const [saved, setSaved] = useState(initial);
+  const [published, setPublished] = useState(initialPublished);
+  const [history, setHistory] = useState<History<Portfolio>>(emptyHistory);
+  const lastEdit = useRef({ key: '', time: 0 });
   const [revision, setRevision] = useState(initialRevision);
-  const [section, setSection] = useState('profile');
+  const [section, setSection] = useState(
+    Object.hasOwn(titles, initialSection) ? initialSection : 'profile',
+  );
   const [locale, setLocale] = useState<Locale>('en');
-  const [dirty, setDirty] = useState(false);
+  const dirty = useMemo(() => JSON.stringify(data) !== JSON.stringify(saved), [data, saved]);
+  const unpublished = useMemo(
+    () => JSON.stringify(saved) !== JSON.stringify(published),
+    [saved, published],
+  );
   const [busy, setBusy] = useState(false);
+  const [openItems, setOpenItems] = useState<Record<string, boolean[]>>({});
+  const [confirmation, setConfirmation] = useState<Confirmation | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const [phone, setPhone] = useState(initialPhone);
   const [cv, setCv] = useState(hasCv);
+  const skipUnloadPrompt = useRef(false);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
-      if (dirty) e.preventDefault();
+      if (dirty && !skipUnloadPrompt.current) e.preventDefault();
     };
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
   }, [dirty]);
+  function openSection(key: string) {
+    setSection(key);
+    const url = new URL(window.location.href);
+    url.searchParams.set('section', key);
+    url.hash = '';
+    window.history.replaceState(null, '', url);
+  }
   function update(path: Path, value: unknown) {
-    setData((previous) => {
-      const next = structuredClone(previous);
-      let target: unknown = next;
-      for (const key of path.slice(0, -1)) target = (target as Record<string, unknown>)[key];
-      (target as Record<string, unknown>)[path.at(-1)!] = value;
-      return next;
+    const next = structuredClone(data);
+    let target: unknown = next;
+    for (const key of path.slice(0, -1)) target = (target as Record<string, unknown>)[key];
+    (target as Record<string, unknown>)[path.at(-1)!] = value;
+    const now = Date.now();
+    const key = typeof value === 'string' ? path.join('.') : undefined;
+    const merge = canMerge(lastEdit.current, key, now);
+    lastEdit.current = { key: key ?? '', time: now };
+    setHistory((previous) => record(previous, data, merge));
+    setData(next);
+    setMessage('');
+  }
+  function changeOpen(key: string, length: number, change: (open: boolean[]) => void) {
+    setOpenItems((previous) => {
+      const next = Array.from({ length }, (_, n) => Boolean(previous[key]?.[n]));
+      change(next);
+      return { ...previous, [key]: next };
     });
-    setDirty(true);
+  }
+  function step(direction: typeof undo | typeof redo) {
+    const result = direction(history, data);
+    if (!result) return;
+    lastEdit.current = { key: '', time: 0 };
+    setHistory(result.history);
+    setData(result.value);
+    setError(false);
     setMessage('');
   }
   async function task(fn: () => Promise<void>) {
@@ -112,15 +223,17 @@ export function AdminEditor({
     setMessage('');
     try {
       await fn();
+      return true;
     } catch (e) {
       setMessage(e instanceof Error ? e.message : 'Something went wrong');
       setError(true);
+      return false;
     } finally {
       setBusy(false);
     }
   }
-  async function save(action: 'save' | 'publish') {
-    await task(async () => {
+  function save(action: 'save' | 'publish') {
+    return task(async () => {
       const response = await fetch('/api/admin/content', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -129,13 +242,155 @@ export function AdminEditor({
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
       setRevision(result.revision);
-      setDirty(false);
+      if (action === 'save') setSaved(data);
+      else setPublished(saved);
       setMessage(
         action === 'save'
           ? 'Draft saved. The live portfolio is unchanged.'
           : 'Published. The live portfolio will load this version on its next request.',
       );
     });
+  }
+  function ask(next: Confirmation) {
+    setConfirmation(next);
+    setConfirmOpen(true);
+  }
+  function leaveWith(go: () => void) {
+    const proceed = () => {
+      skipUnloadPrompt.current = true;
+      go();
+    };
+    ask({
+      title: 'You have unsaved changes',
+      description: 'Save them as a draft first, or discard them.',
+      action: 'Save draft',
+      run: async () => {
+        if (await save('save')) proceed();
+      },
+      alternative: { label: 'Discard changes', run: proceed },
+    });
+  }
+  const leaveRef = useRef(leaveWith);
+  useEffect(() => {
+    leaveRef.current = leaveWith;
+  });
+  useEffect(() => {
+    if (!dirty) return;
+    const handler = (e: KeyboardEvent) => {
+      const reload = e.key === 'F5' || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'r');
+      if (!reload) return;
+      e.preventDefault();
+      leaveRef.current(() => window.location.reload());
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [dirty]);
+  function discardChanges() {
+    ask({
+      title: 'Discard unsaved changes?',
+      description: 'The editor goes back to the last saved draft. Undo can bring the changes back.',
+      action: 'Discard changes',
+      run: () => {
+        setHistory((previous) => record(previous, data, false));
+        lastEdit.current = { key: '', time: 0 };
+        setData(saved);
+        setError(false);
+        setMessage('Unsaved changes discarded. Use Undo to bring them back.');
+      },
+    });
+  }
+  function resetToPublished() {
+    ask({
+      title: 'Reset the draft to the published version?',
+      description: 'All draft edits, saved or not, are lost. The live portfolio does not change.',
+      action: 'Reset draft',
+      run: () =>
+        task(async () => {
+          const response = await fetch('/api/admin/content', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'reset', revision }),
+          });
+          const result = await response.json();
+          if (!response.ok) throw new Error(result.error);
+          setData(result.data);
+          setSaved(result.data);
+          setPublished(result.data);
+          setRevision(result.revision);
+          setHistory(emptyHistory());
+          setMessage('Draft reset to the published version.');
+        }),
+    });
+  }
+  function entryControls(
+    list: unknown[],
+    item: unknown,
+    i: number,
+    path: Path,
+    accordionKey: string | undefined,
+  ) {
+    function remove() {
+      update(
+        path,
+        list.filter((_, n) => n !== i),
+      );
+      if (accordionKey) changeOpen(accordionKey, list.length, (state) => state.splice(i, 1));
+    }
+    return (
+      <>
+        <Button
+          aria-label="Move up"
+          variant="ghost"
+          size="icon"
+          disabled={i === 0}
+          onClick={() => {
+            const a = [...list];
+            [a[i - 1], a[i]] = [a[i], a[i - 1]];
+            update(path, a);
+            if (accordionKey)
+              changeOpen(accordionKey, list.length, (state) => {
+                [state[i - 1], state[i]] = [state[i], state[i - 1]];
+              });
+          }}
+        >
+          <ArrowUp size={14} />
+        </Button>
+        <Button
+          aria-label="Move down"
+          variant="ghost"
+          size="icon"
+          disabled={i === list.length - 1}
+          onClick={() => {
+            const a = [...list];
+            [a[i + 1], a[i]] = [a[i], a[i + 1]];
+            update(path, a);
+            if (accordionKey)
+              changeOpen(accordionKey, list.length, (state) => {
+                [state[i + 1], state[i]] = [state[i], state[i + 1]];
+              });
+          }}
+        >
+          <ArrowDown size={14} />
+        </Button>
+        <Button
+          aria-label="Remove entry"
+          variant="ghost"
+          size="icon"
+          onClick={() =>
+            typeof item === 'string'
+              ? remove()
+              : ask({
+                  title: 'Remove this entry?',
+                  description: 'It is removed from the draft. Undo can bring it back.',
+                  action: 'Remove entry',
+                  run: remove,
+                })
+          }
+        >
+          <Trash2 size={14} />
+        </Button>
+      </>
+    );
   }
   function fields(value: unknown, path: Path): React.ReactNode {
     const key = String(path.at(-1) || '');
@@ -149,11 +404,38 @@ export function AdminEditor({
       'ru' in value
     ) {
       const translations = value as Record<Locale, string>;
+      if (path[0] === 'languages' && key === 'level') {
+        const match = matchLevel(translations);
+        return (
+          <div className="admin-field" key={id}>
+            <Label htmlFor={id}>Level</Label>
+            <Select
+              value={translations.en}
+              onValueChange={(en) => {
+                const next = languageLevels.find((level) => level.en === en);
+                if (next) update(path, { ...next });
+              }}
+            >
+              <SelectTrigger id={id} className="w-full">
+                <SelectValue placeholder="Select a level" />
+              </SelectTrigger>
+              <SelectContent>
+                {!match && translations.en && (
+                  <SelectItem value={translations.en}>{translations.en}</SelectItem>
+                )}
+                {languageLevels.map((level) => (
+                  <SelectItem key={level.en} value={level.en}>
+                    {level.en}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        );
+      }
       return (
         <div className="admin-field" key={id}>
-          <Label htmlFor={id}>
-            {human(key)} <span>{locale.toUpperCase()}</span>
-          </Label>
+          <Label htmlFor={id}>{human(key)}</Label>
           <Textarea
             id={id}
             rows={translations[locale].length > 180 ? 5 : 2}
@@ -186,79 +468,75 @@ export function AdminEditor({
                             ? initial.certifications[0]
                             : '');
                 update(path, [...value, blank(template)]);
+                if (accordionKeys.includes(key))
+                  changeOpen(key, value.length, (open) => open.push(true));
               }}
             >
               <Plus size={13} /> Add
             </Button>
           </div>
-          {value.map((item, i) => (
-            <div
-              className={typeof item === 'object' ? 'admin-item' : 'admin-list-item'}
-              key={id + i}
+          {accordionKeys.includes(key) ? (
+            <Accordion
+              type="multiple"
+              value={(openItems[key] ?? []).flatMap((isOpen, n) => (isOpen ? [String(n)] : []))}
+              onValueChange={(ids) =>
+                changeOpen(key, value.length, (state) => {
+                  state.fill(false);
+                  for (const n of ids) state[Number(n)] = true;
+                })
+              }
             >
-              <div className="admin-item-controls">
-                {typeof item === 'object' && (
-                  <strong>
-                    {(item as { name?: string; company?: string }).name ||
-                      (item as { company?: string }).company ||
-                      'Entry ' + (i + 1)}
-                  </strong>
-                )}
-                <Button
-                  aria-label="Move up"
-                  variant="ghost"
-                  size="icon"
-                  disabled={i === 0}
-                  onClick={() => {
-                    const a = [...value];
-                    [a[i - 1], a[i]] = [a[i], a[i - 1]];
-                    update(path, a);
-                  }}
-                >
-                  <ArrowUp size={14} />
-                </Button>
-                <Button
-                  aria-label="Move down"
-                  variant="ghost"
-                  size="icon"
-                  disabled={i === value.length - 1}
-                  onClick={() => {
-                    const a = [...value];
-                    [a[i + 1], a[i]] = [a[i], a[i + 1]];
-                    update(path, a);
-                  }}
-                >
-                  <ArrowDown size={14} />
-                </Button>
-                <Button
-                  aria-label="Remove entry"
-                  variant="ghost"
-                  size="icon"
-                  onClick={() => {
-                    if (
-                      typeof item === 'string' ||
-                      window.confirm('Remove this entry from the draft?')
-                    )
-                      update(
-                        path,
-                        value.filter((_, n) => n !== i),
-                      );
-                  }}
-                >
-                  <Trash2 size={14} />
-                </Button>
+              {value.map((item, i) => {
+                const entry = item as { visible?: boolean };
+                return (
+                  <AccordionItem value={String(i)} className="admin-item" key={id + i}>
+                    <div className="admin-item-controls">
+                      <AccordionTrigger className="flex-row-reverse items-center justify-end gap-3 py-1 hover:no-underline">
+                        <span className="flex min-w-0 items-center gap-2">
+                          <strong>{entryTitle(item, i)}</strong>
+                          {entrySubtitle(item) && (
+                            <span className="truncate text-sm font-normal text-muted-foreground">
+                              {entrySubtitle(item)}
+                            </span>
+                          )}
+                          {entry.visible === false && (
+                            <Badge variant="secondary" className="bg-foreground/15">
+                              Hidden
+                            </Badge>
+                          )}
+                        </span>
+                      </AccordionTrigger>
+                      {entryControls(value, item, i, path, key)}
+                    </div>
+                    <AccordionContent>{fields(item, [...path, i])}</AccordionContent>
+                  </AccordionItem>
+                );
+              })}
+            </Accordion>
+          ) : (
+            value.map((item, i) => (
+              <div
+                className={typeof item === 'object' ? 'admin-item' : 'admin-list-item'}
+                key={id + i}
+              >
+                <div className="admin-item-controls">
+                  {typeof item === 'object' && <strong>{entryTitle(item, i)}</strong>}
+                  {entryControls(value, item, i, path, undefined)}
+                </div>
+                {fields(item, [...path, i])}
               </div>
-              {fields(item, [...path, i])}
-            </div>
-          ))}
+            ))
+          )}
         </div>
       );
     if (typeof value === 'boolean')
       return (
-        <label key={id} className="admin-checkbox">
-          <input type="checkbox" checked={value} onChange={(e) => update(path, e.target.checked)} />
-          {human(key)}
-        </label>
+        <div key={id} className="admin-switch">
+          <Switch id={id} checked={value} onCheckedChange={(checked) => update(path, checked)} />
+          <Label htmlFor={id}>
+            {key === 'available' ? 'Available for new opportunities' : human(key)}
+          </Label>
+        </div>
       );
     if (typeof value === 'string') {
       if (key === 'image')
@@ -294,10 +572,30 @@ export function AdminEditor({
             )}
           </div>
         );
+      const monthField = path[0] === 'experience' && (key === 'start' || key === 'end');
       return (
         <div className="admin-field" key={id}>
-          <Label htmlFor={id}>{Number.isInteger(Number(key)) ? 'Value' : human(key)}</Label>
-          <Input id={id} value={value} onChange={(e) => update(path, e.target.value)} />
+          <Label htmlFor={id}>
+            {monthField
+              ? key === 'start'
+                ? 'Start date'
+                : 'End date'
+              : Number.isInteger(Number(key))
+                ? 'Value'
+                : human(key)}
+          </Label>
+          {monthField ? (
+            <MonthPicker
+              id={id}
+              value={value}
+              onChange={(next) => update(path, next)}
+              emptyLabel={key === 'start' ? 'Select a month' : 'Present'}
+              clearLabel={key === 'end' ? 'Present (current role)' : undefined}
+            />
+          ) : (
+            <Input id={id} value={value} onChange={(e) => update(path, e.target.value)} />
+          )}
+          {monthField && key === 'end' && <small>Choose Present for a current role.</small>}
           {key === 'slug' && (
             <small>Changing this changes the project URL. Keep published slugs stable.</small>
           )}
@@ -309,156 +607,251 @@ export function AdminEditor({
     return null;
   }
   return (
-    <div className="admin-shell">
-      <aside className="admin-sidebar">
-        <a href="/en" className="wordmark">
-          ag<span>.</span>
-        </a>
-        <small>CONTENT WORKSPACE</small>
-        <nav>
-          {Object.entries(titles).map(([key, label]) => (
-            <button
-              key={key}
-              aria-current={section === key ? 'page' : undefined}
-              onClick={() => setSection(key)}
-            >
-              {label}
-            </button>
-          ))}
-        </nav>
-        <Button
-          variant="ghost"
-          onClick={() => {
-            if (!dirty || window.confirm('Discard unsaved changes and sign out?'))
-              signOut({ callbackUrl: '/admin' });
-          }}
-        >
-          <LogOut size={14} /> Sign out
-        </Button>
-      </aside>
-      <main className="admin-main">
-        <header className="admin-toolbar">
-          <div>
-            <h1>{titles[section]}</h1>
-            <span>
-              {dirty ? 'Unsaved changes' : 'Draft saved'} · Revision {revision}
-            </span>
-          </div>
-          <div className="admin-toolbar-actions">
-            <Button variant="outline" asChild disabled={dirty}>
-              <a
-                href={'/admin/preview/' + locale}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => {
-                  if (dirty) {
-                    e.preventDefault();
-                    setError(true);
-                    setMessage('Save your draft before previewing.');
-                  }
-                }}
-              >
-                <ExternalLink size={14} /> Preview
-              </a>
-            </Button>
-            <Button variant="outline" disabled={busy || !dirty} onClick={() => save('save')}>
-              <Save size={14} /> Save draft
-            </Button>
-            <Button
-              disabled={busy || dirty}
-              onClick={() => {
-                if (window.confirm('Publish the saved draft in all three languages?'))
-                  save('publish');
+    <TooltipProvider>
+      <div className="admin-shell">
+        <aside className="admin-sidebar">
+          <div className="admin-sidebar-head">
+            <a
+              href="/en"
+              className="wordmark"
+              onClick={(e) => {
+                if (!dirty) return;
+                e.preventDefault();
+                leaveWith(() => window.location.assign('/en'));
               }}
             >
-              <Check size={14} /> Publish
-            </Button>
+              ag<span>.</span>
+            </a>
+            <ThemeToggle locale="en" className="admin-theme-toggle" />
           </div>
-        </header>
-        <div className="admin-body">
-          {message && (
-            <div
-              role={error ? 'alert' : 'status'}
-              className={error ? 'admin-error' : 'admin-success'}
-            >
-              {message}
+          <small>CONTENT WORKSPACE</small>
+          <nav>
+            {Object.entries(titles).map(([key, label]) => (
+              <button
+                key={key}
+                aria-current={section === key ? 'page' : undefined}
+                onClick={() => openSection(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </nav>
+          <Button
+            variant="ghost"
+            onClick={() =>
+              dirty
+                ? leaveWith(() => signOut({ callbackUrl: '/admin' }))
+                : signOut({ callbackUrl: '/admin' })
+            }
+          >
+            <LogOut size={14} /> Sign out
+          </Button>
+        </aside>
+        <main className="admin-main">
+          <header className="admin-toolbar">
+            <div>
+              <h1>{titles[section]}</h1>
+              <span>
+                {dirty ? 'Unsaved changes' : 'Draft saved'} · Revision {revision}
+              </span>
             </div>
-          )}
-          {section !== 'private' && (
-            <div className="admin-language">
-              <span>Editing language</span>
-              {(['en', 'ro', 'ru'] as const).map((l) => (
-                <button aria-pressed={locale === l} key={l} onClick={() => setLocale(l)}>
-                  {l.toUpperCase()}
-                </button>
-              ))}
-              <small>All three translations are required to publish.</small>
-            </div>
-          )}
-          <fieldset disabled={busy} className="admin-fields">
-            {section === 'private' ? (
-              <>
-                <div className="setup-note">
-                  <strong>Private settings</strong>
-                  <p>
-                    These settings take effect immediately and are never included in public content.
-                    Phone reveal and downloads still require CAPTCHA verification.
-                  </p>
-                </div>
-                <div className="admin-field">
-                  <Label htmlFor="private-phone">Phone number</Label>
-                  <Input
-                    id="private-phone"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      task(async () => {
-                        const response = await fetch('/api/admin/contact', {
-                          method: 'POST',
-                          headers: { 'Content-Type': 'application/json' },
-                          body: JSON.stringify({ phone }),
-                        });
-                        if (!response.ok) throw new Error('Could not save the phone number');
-                        setMessage('Private phone number saved.');
-                      })
-                    }
-                  >
-                    Save phone number
-                  </Button>
-                </div>
-                <div className="admin-field">
-                  <Label htmlFor="cv-upload">Private CV · PDF up to 5 MB</Label>
-                  <p>
-                    {cv
-                      ? 'A private CV is stored. Upload a file to replace it.'
-                      : 'No CV uploaded yet.'}
-                  </p>
-                  <Input
-                    id="cv-upload"
-                    type="file"
-                    accept="application/pdf"
-                    onChange={(e) => {
-                      const file = e.target.files?.[0];
-                      if (file)
-                        task(async () => {
-                          await uploadFile(file, 'cv');
-                          setCv(true);
-                          setMessage('Private CV updated.');
-                        });
-                      e.target.value = '';
+            <div className="admin-toolbar-actions">
+              <Button variant="ghost" disabled={busy} onClick={resetToPublished}>
+                <RotateCcw size={14} /> Reset to published
+              </Button>
+              <Hint text="Undo">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Undo"
+                  disabled={busy || history.past.length === 0}
+                  onClick={() => step(undo)}
+                >
+                  <Undo2 size={14} />
+                </Button>
+              </Hint>
+              <Hint text="Redo">
+                <Button
+                  variant="outline"
+                  size="icon"
+                  aria-label="Redo"
+                  disabled={busy || history.future.length === 0}
+                  onClick={() => step(redo)}
+                >
+                  <Redo2 size={14} />
+                </Button>
+              </Hint>
+              <Hint text={dirty ? 'Save your draft to preview it' : undefined}>
+                <Button variant="outline" asChild>
+                  <a
+                    href={'/admin/preview/' + locale}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-disabled={dirty || undefined}
+                    className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-background"
+                    onClick={(e) => {
+                      if (dirty) {
+                        e.preventDefault();
+                        setError(true);
+                        setMessage('Save your draft before previewing.');
+                      }
                     }}
-                  />
-                </div>
-              </>
-            ) : (
-              fields(data[section as keyof Portfolio], [section])
+                  >
+                    <ExternalLink size={14} /> Preview
+                  </a>
+                </Button>
+              </Hint>
+              <Hint text={!dirty ? 'There are no unsaved changes' : undefined}>
+                <Button variant="outline" disabled={busy || !dirty} onClick={discardChanges}>
+                  <CircleX size={14} /> Discard changes
+                </Button>
+              </Hint>
+              <Hint text={!dirty ? 'There are no unsaved changes' : undefined}>
+                <Button variant="outline" disabled={busy || !dirty} onClick={() => save('save')}>
+                  <Save size={14} /> Save draft
+                </Button>
+              </Hint>
+              <Hint
+                text={
+                  dirty
+                    ? 'Save your draft before publishing'
+                    : !unpublished
+                      ? 'The published version is already up to date'
+                      : undefined
+                }
+              >
+                <Button
+                  disabled={busy || dirty || !unpublished}
+                  onClick={() =>
+                    ask({
+                      title: 'Publish the saved draft?',
+                      description:
+                        'The draft goes live in all three languages on the next page load.',
+                      action: 'Publish',
+                      run: () => save('publish'),
+                    })
+                  }
+                >
+                  <Check size={14} /> Publish
+                </Button>
+              </Hint>
+            </div>
+          </header>
+          <div className="admin-body">
+            {message && (
+              <Alert variant={error ? 'destructive' : 'default'} role={error ? 'alert' : 'status'}>
+                {error ? <CircleAlert /> : <CircleCheck />}
+                <AlertDescription className={error ? 'text-destructive' : 'text-foreground'}>
+                  {message}
+                </AlertDescription>
+              </Alert>
             )}
-          </fieldset>
-        </div>
-      </main>
-    </div>
+            {section !== 'private' && (
+              <div className="admin-language">
+                <span>Editing language</span>
+                <Tabs value={locale} onValueChange={(next) => setLocale(next as Locale)}>
+                  <TabsList>
+                    {(['en', 'ro', 'ru'] as const).map((l) => (
+                      <TabsTrigger
+                        key={l}
+                        value={l}
+                        title={{ en: 'English', ro: 'Română', ru: 'Русский' }[l]}
+                        className="px-4 font-semibold data-[state=active]:bg-primary data-[state=active]:text-primary-foreground dark:data-[state=active]:border-transparent dark:data-[state=active]:bg-primary dark:data-[state=active]:text-primary-foreground"
+                      >
+                        {l.toUpperCase()}
+                      </TabsTrigger>
+                    ))}
+                  </TabsList>
+                </Tabs>
+                <small>All three translations are required to publish.</small>
+              </div>
+            )}
+            <fieldset disabled={busy} className="admin-fields">
+              {section === 'private' ? (
+                <>
+                  <div className="setup-note">
+                    <strong>Private settings</strong>
+                    <p>
+                      These settings take effect immediately and are never included in public
+                      content. Phone reveal and downloads still require CAPTCHA verification.
+                    </p>
+                  </div>
+                  <div className="admin-field">
+                    <Label htmlFor="private-phone">Phone number</Label>
+                    <div className="admin-field-row">
+                      <Input
+                        id="private-phone"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                      />
+                      <Button
+                        variant="outline"
+                        onClick={() =>
+                          task(async () => {
+                            const response = await fetch('/api/admin/contact', {
+                              method: 'POST',
+                              headers: { 'Content-Type': 'application/json' },
+                              body: JSON.stringify({ phone }),
+                            });
+                            if (!response.ok) throw new Error('Could not save the phone number');
+                            setMessage('Private phone number saved.');
+                          })
+                        }
+                      >
+                        Save
+                      </Button>
+                    </div>
+                  </div>
+                  <div className="admin-field">
+                    <Label htmlFor="cv-upload">Private CV · PDF up to 5 MB</Label>
+                    <p>
+                      {cv
+                        ? 'A private CV is stored. Upload a file to replace it.'
+                        : 'No CV uploaded yet.'}
+                    </p>
+                    <Input
+                      id="cv-upload"
+                      type="file"
+                      accept="application/pdf"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        if (file)
+                          task(async () => {
+                            await uploadFile(file, 'cv');
+                            setCv(true);
+                            setMessage('Private CV updated.');
+                          });
+                        e.target.value = '';
+                      }}
+                    />
+                  </div>
+                </>
+              ) : (
+                fields(data[section as keyof Portfolio], [section])
+              )}
+            </fieldset>
+          </div>
+        </main>
+      </div>
+      <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirmation?.title}</AlertDialogTitle>
+            <AlertDialogDescription>{confirmation?.description}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            {confirmation?.alternative && (
+              <AlertDialogAction variant="outline" onClick={confirmation.alternative.run}>
+                {confirmation.alternative.label}
+              </AlertDialogAction>
+            )}
+            <AlertDialogAction onClick={() => void confirmation?.run()}>
+              {confirmation?.action}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </TooltipProvider>
   );
 }

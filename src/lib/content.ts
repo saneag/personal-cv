@@ -26,8 +26,14 @@ export const getPortfolio = unstable_cache(
 export async function getDraft() {
   const {
     rows: [doc],
-  } = await (await getDb()).query('SELECT draft, revision FROM content WHERE id=$1', ['portfolio']);
-  return { data: doc ? portfolioSchema.parse(doc.draft) : starter, revision: doc?.revision ?? 0 };
+  } = await (
+    await getDb()
+  ).query('SELECT draft, published, revision FROM content WHERE id=$1', ['portfolio']);
+  return {
+    data: doc ? portfolioSchema.parse(doc.draft) : starter,
+    published: doc ? portfolioSchema.parse(doc.published) : starter,
+    revision: doc?.revision ?? 0,
+  };
 }
 export async function saveDraft(data: Portfolio, revision: number) {
   const result = await (
@@ -41,6 +47,21 @@ export async function saveDraft(data: Portfolio, revision: number) {
       'The draft changed in another session, or the database is not seeded. Reload before editing.',
     );
   return revision + 1;
+}
+export async function resetDraft(revision: number) {
+  const {
+    rows: [doc],
+  } = await (
+    await getDb()
+  ).query(
+    'UPDATE content SET draft=published, updated_at=now(), revision=revision+1 WHERE id=$1 AND revision=$2 RETURNING published AS data, revision',
+    ['portfolio', revision],
+  );
+  if (!doc)
+    throw new Error(
+      'The draft changed in another session, or the database is not seeded. Reload before resetting.',
+    );
+  return { data: portfolioSchema.parse(doc.data), revision: doc.revision as number };
 }
 export async function publishDraft(revision: number) {
   const db = await getDb();

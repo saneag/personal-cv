@@ -27,11 +27,7 @@
       "ro": "Chișinău, Moldova",
       "ru": "Кишинёв, Молдова"
     },
-    "availability": {
-      "en": "Open to opportunities · Remote & Moldova",
-      "ro": "Deschis oportunităților · Remote și Moldova",
-      "ru": "Открыт к предложениям · Удалённо и в Молдове"
-    }
+    "available": true
   },
   "experience": [
     {
@@ -120,7 +116,7 @@
         "ro": "Calitate și instrumente",
         "ru": "Качество и инструменты"
       },
-      "items": ["Vitest", "Playwright", "Git", "Jenkins", "AWS CloudFormation"]
+      "items": ["Vitest", "Jest", "Playwright", "Git"]
     },
     {
       "title": {
@@ -128,7 +124,7 @@
         "ro": "Competențe complementare",
         "ru": "Дополнительные навыки"
       },
-      "items": ["Node.js", "Express", "MongoDB", ".NET (basic)"]
+      "items": ["Node.js", "Express", "MongoDB", "PostgreSQL", ".NET (basic)"]
     }
   ],
   "contact": {
@@ -367,7 +363,7 @@
       "video": "",
       "image": "",
       "featured": true,
-      "visible": true
+      "visible": false
     },
     {
       "slug": "dream-car",
@@ -412,7 +408,7 @@
       "video": "https://www.youtube.com/watch?v=V0geg7-kET4",
       "image": "",
       "featured": false,
-      "visible": true
+      "visible": false
     }
   ],
   "languages": [

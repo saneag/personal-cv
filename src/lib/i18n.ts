@@ -1,7 +1,7 @@
 import type { Locale } from './schema';
 export const labels = {
   en: {
-    work: 'Selected work',
+    work: 'Projects',
     experience: 'Experience',
     about: 'About',
     contact: 'Get in touch',
@@ -9,8 +9,7 @@ export const labels = {
     email: 'Email me',
     introLabel: 'Frontend developer · Chișinău, Moldova',
     projectsIntro: 'Thoughtful interfaces. Real engineering.',
-    projectsDesc:
-      'A selection of products I’ve built, from everyday tools to developer infrastructure.',
+    projectsDesc: 'Web and mobile applications I’ve built.',
     caseStudy: 'Explore project',
     source: 'Source code',
     live: 'Live website',
@@ -56,9 +55,13 @@ export const labels = {
     comingSoon: 'Coming soon',
     previewSoon: 'Preview coming soon',
     skip: 'Skip to content',
+    availableStatus: 'Open to opportunities · Remote & Moldova',
+    unavailableStatus: 'Not currently available',
+    darkTheme: 'Switch to dark theme',
+    lightTheme: 'Switch to light theme',
   },
   ro: {
-    work: 'Proiecte selectate',
+    work: 'Proiecte',
     experience: 'Experiență',
     about: 'Despre mine',
     contact: 'Contact',
@@ -66,8 +69,7 @@ export const labels = {
     email: 'Scrie-mi',
     introLabel: 'Dezvoltator frontend · Chișinău, Moldova',
     projectsIntro: 'Interfețe bine gândite. Inginerie practică.',
-    projectsDesc:
-      'O selecție de produse create de mine, de la instrumente de zi cu zi la soluții pentru dezvoltatori.',
+    projectsDesc: 'Aplicații web și mobile create de mine.',
     caseStudy: 'Explorează proiectul',
     source: 'Cod sursă',
     live: 'Site live',
@@ -113,9 +115,13 @@ export const labels = {
     comingSoon: 'În curând',
     previewSoon: 'Previzualizare în curând',
     skip: 'Sari la conținut',
+    availableStatus: 'Deschis oportunităților · Remote și Moldova',
+    unavailableStatus: 'Momentan indisponibil',
+    darkTheme: 'Activează tema întunecată',
+    lightTheme: 'Activează tema deschisă',
   },
   ru: {
-    work: 'Избранные проекты',
+    work: 'Проекты',
     experience: 'Опыт',
     about: 'Обо мне',
     contact: 'Связаться',
@@ -123,8 +129,7 @@ export const labels = {
     email: 'Написать мне',
     introLabel: 'Frontend-разработчик · Кишинёв, Молдова',
     projectsIntro: 'Продуманные интерфейсы. Практическая разработка.',
-    projectsDesc:
-      'Избранные продукты, которые я создавал: от повседневных инструментов до решений для разработчиков.',
+    projectsDesc: 'Веб- и мобильные приложения, которые я создал.',
     caseStudy: 'Подробнее о проекте',
     source: 'Исходный код',
     live: 'Открыть сайт',
@@ -170,6 +175,10 @@ export const labels = {
     comingSoon: 'Скоро',
     previewSoon: 'Превью скоро появится',
     skip: 'Перейти к содержимому',
+    availableStatus: 'Открыт к предложениям · Удалённо и в Молдове',
+    unavailableStatus: 'Сейчас недоступен',
+    darkTheme: 'Включить тёмную тему',
+    lightTheme: 'Включить светлую тему',
   },
 } as const;
 export function text(value: { en: string; ro: string; ru: string }, locale: Locale) {

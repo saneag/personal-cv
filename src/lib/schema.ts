@@ -42,17 +42,26 @@ export const projectSchema = z
 export const portfolioSchema = z
   .object({
     version: z.literal(1),
-    profile: z
-      .object({
-        name: z.string().min(1).max(100),
-        role: localized,
-        headline: localized,
-        intro: localized,
-        about: localized,
-        location: localized,
-        availability: localized,
-      })
-      .strict(),
+    profile: z.preprocess(
+      // Content saved before the toggle stored availability as free text.
+      (value) => {
+        if (!value || typeof value !== 'object') return value;
+        const profile: Record<string, unknown> = { ...value };
+        delete profile.availability;
+        return profile;
+      },
+      z
+        .object({
+          name: z.string().min(1).max(100),
+          role: localized,
+          headline: localized,
+          intro: localized,
+          about: localized,
+          location: localized,
+          available: z.boolean().default(true),
+        })
+        .strict(),
+    ),
     experience: z
       .array(
         z
