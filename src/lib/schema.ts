@@ -91,7 +91,15 @@ export const portfolioSchema = z
       .max(10)
       .default([]),
     certifications: z
-      .array(z.object({ name: z.string().min(1).max(120), issuer: z.string().max(120) }).strict())
+      .array(
+        z
+          .object({
+            name: z.string().min(1).max(120),
+            issuer: z.string().max(120),
+            url: url.or(z.literal('')).default(''),
+          })
+          .strict(),
+      )
       .max(20)
       .default([]),
     projects: z.array(projectSchema).max(30),

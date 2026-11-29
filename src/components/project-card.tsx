@@ -20,7 +20,7 @@ export function ProjectCard({
   const t = labels[locale];
   const href = (preview ? '/admin/preview/' : '/') + locale + '/projects/' + project.slug;
   return (
-    <article className="group reveal flex flex-col overflow-hidden rounded-[32px] bg-night-card transition-[transform,box-shadow] duration-[450ms] ease-apple hover:-translate-y-1.5 hover:shadow-[0_30px_60px_-20px_rgba(41,151,255,0.25)]">
+    <article className="group reveal flex flex-col overflow-hidden rounded-[32px] bg-night-card transition-[translate,box-shadow] duration-500 ease-apple will-change-transform hover:-translate-y-1 hover:shadow-[0_0_40px_4px_rgba(41,151,255,0.22)]">
       <Link
         href={href}
         className="block h-80 overflow-hidden bg-[radial-gradient(70%_90%_at_50%_100%,#2c2c2e,#1c1c1e)] px-9 pt-9 max-[900px]:aspect-[16/9.5] max-[900px]:h-auto max-[600px]:px-5 max-[600px]:pt-5"

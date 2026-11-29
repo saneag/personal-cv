@@ -124,7 +124,7 @@
         "ro": "Competențe complementare",
         "ru": "Дополнительные навыки"
       },
-      "items": ["Node.js", "Express", "MongoDB", "PostgreSQL", ".NET (basic)"]
+      "items": ["Node.js", "Express", "PostgreSQL", ".NET (basic)"]
     }
   ],
   "contact": {
@@ -153,9 +153,9 @@
         "ru": "Помочь игрокам следить за участниками, раундами и очками, не отвлекаясь от игры, на вебе и мобильных устройствах."
       },
       "contribution": {
-        "en": "Built a full-stack score-tracking application with React, React Native / Expo, and an Express API backed by MongoDB. Organized the codebase as a pnpm and Turborepo monorepo.",
-        "ro": "Am creat o aplicație full-stack pentru scoruri cu React, React Native / Expo și un API Express cu MongoDB. Am organizat codul într-un monorepo pnpm și Turborepo.",
-        "ru": "Создал full-stack приложение для подсчёта очков на React, React Native / Expo и Express с MongoDB. Организовал код в монорепозиторий pnpm и Turborepo."
+        "en": "Built a full-stack score-tracking application with React, React Native / Expo, and a Node.js / Express API backed by PostgreSQL. Organized the codebase as a pnpm and Turborepo monorepo.",
+        "ro": "Am creat o aplicație full-stack pentru scoruri cu React, React Native / Expo și un API Node.js / Express cu PostgreSQL. Am organizat codul într-un monorepo pnpm și Turborepo.",
+        "ru": "Создал full-stack приложение для подсчёта очков на React, React Native / Expo и Node.js / Express с PostgreSQL. Организовал код в монорепозиторий pnpm и Turborepo."
       },
       "decisions": {
         "en": "Shared packages hold game logic, API types, state, localization, and reusable components. Zustand manages game state; shared React Query hooks connect clients to the API. Vitest and Playwright support automated checks.",
@@ -169,13 +169,17 @@
       },
       "stack": [
         "React",
-        "TypeScript",
         "React Native",
-        "Expo",
-        "Zustand",
         "Express",
-        "MongoDB",
+        "PostgreSQL",
+        "TypeScript",
+        "Tailwind CSS",
+        "Zustand",
+        "TanStack Query",
+        "Node.js",
+        "Docker",
         "Turborepo",
+        "pnpm",
         "Vitest",
         "Playwright"
       ],
@@ -220,7 +224,7 @@
         "ro": "Un proiect în dezvoltare, axat pe permisiuni, fluxuri la nivel de organizație și experiența frontend a unui produs pentru dezvoltatori.",
         "ru": "Развивающийся проект о правах доступа, сценариях организаций и интерфейсе продукта для разработчиков."
       },
-      "stack": ["React", "TypeScript", "NestJS", "Prisma", "PostgreSQL", "Turborepo"],
+      "stack": ["React", "TypeScript", "NestJS", "PostgreSQL", "Prisma", "Turborepo"],
       "repositories": ["https://github.com/saneag/toggle-ctrl"],
       "demo": "",
       "video": "",
@@ -264,8 +268,9 @@
       },
       "stack": [
         "Next.js",
-        "React",
         "TypeScript",
+        "ASP.NET",
+        "PostgreSQL",
         "Redux Toolkit",
         "RTK Query",
         "Tailwind CSS",
@@ -298,9 +303,9 @@
         "ru": "Создать блог для университетского курса по принципам SOLID и шаблонам проектирования."
       },
       "contribution": {
-        "en": "Built both the React frontend and the Node.js / Express backend in TypeScript, using MongoDB for persistence.",
-        "ro": "Am realizat frontendul React și backendul Node.js / Express în TypeScript, cu MongoDB pentru persistență.",
-        "ru": "Разработал React frontend и Node.js / Express backend на TypeScript, используя MongoDB для хранения данных."
+        "en": "Built both the React frontend and the Node.js / Express backend in TypeScript, using PostgreSQL for persistence.",
+        "ro": "Am realizat frontendul React și backendul Node.js / Express în TypeScript, cu PostgreSQL pentru persistență.",
+        "ru": "Разработал React frontend и Node.js / Express backend на TypeScript, используя PostgreSQL для хранения данных."
       },
       "decisions": {
         "en": "The frontend uses Redux Toolkit and a rich-text editor. The backend includes authentication, request validation, and file upload dependencies. The two repositories represent one application.",
@@ -312,7 +317,7 @@
         "ro": "Un proiect de învățare anterior, păstrat pentru a arăta evoluția de la lucrări universitare la aplicații React mai mari și arhitecturi comune.",
         "ru": "Ранний учебный проект, показывающий путь от курсовой работы к более крупным React-приложениям и общей архитектуре."
       },
-      "stack": ["React", "TypeScript", "Redux Toolkit", "Express", "MongoDB"],
+      "stack": ["React", "TypeScript", "Express", "PostgreSQL", "Redux Toolkit"],
       "repositories": [
         "https://github.com/saneag/proiect-de-curs-frontend",
         "https://github.com/saneag/proiect-de-curs-backend"
@@ -357,7 +362,7 @@
         "ro": "Un proiect pentru un client real, în care scopul a fost să informez clar vizitatorii despre activitatea afacerii.",
         "ru": "Проект для реального клиента, где цель — понятно рассказать посетителям, чем занимается бизнес."
       },
-      "stack": ["React", "Email service"],
+      "stack": ["React", "PostgreSQL", "Email service"],
       "repositories": [],
       "demo": "https://beyond-recruitment.net/",
       "video": "",
@@ -390,16 +395,16 @@
         "ru": "Работал в команде из трёх человек как frontend- и backend-разработчик, пока коллеги реализовывали алгоритмы и писали документацию. Первая версия использовала только HTML, JavaScript и SCSS; позже я перенёс её на React."
       },
       "decisions": {
-        "en": "React on the frontend, Node.js with Express on the backend, and MongoDB as the database.",
-        "ro": "React pentru frontend, Node.js cu Express pentru backend și MongoDB ca bază de date.",
-        "ru": "React на frontend, Node.js с Express на backend и MongoDB в качестве базы данных."
+        "en": "React on the frontend, Node.js with Express on the backend, and PostgreSQL as the database.",
+        "ro": "React pentru frontend, Node.js cu Express pentru backend și PostgreSQL ca bază de date.",
+        "ru": "React на frontend, Node.js с Express на backend и PostgreSQL в качестве базы данных."
       },
       "lessons": {
         "en": "The project began with plain HTML, JavaScript and SCSS and was ported to React once I had learned the framework.",
         "ro": "Proiectul a început cu HTML, JavaScript și SCSS simple și a fost portat în React după ce am învățat framework-ul.",
         "ru": "Проект начинался с чистых HTML, JavaScript и SCSS и был перенесён на React, когда я освоил фреймворк."
       },
-      "stack": ["React", "Node.js", "Express", "MongoDB", "SCSS"],
+      "stack": ["React", "Node.js", "Express", "PostgreSQL", "SCSS"],
       "repositories": [
         "https://github.com/saneag/dream-car-v2-front-end",
         "https://github.com/saneag/dream-car-v2-back-end"
@@ -452,7 +457,8 @@
   "certifications": [
     {
       "name": "Advanced React",
-      "issuer": "Coursera"
+      "issuer": "Coursera",
+      "url": "https://www.coursera.org/account/accomplishments/verify/UFY8CL6HUJU8?utm_source=ln&utm_medium=certificate&utm_content=cert_image&utm_campaign=sharing_cta&utm_product=course"
     }
   ]
 }

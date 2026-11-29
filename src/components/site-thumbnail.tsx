@@ -51,7 +51,7 @@ export function SiteThumbnail({
         'w-full overflow-hidden rounded-t-xl bg-white',
         toneClasses[toneFor(project.slug)],
         variant === 'card'
-          ? 'shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-transform duration-[600ms] ease-apple group-hover:-translate-y-2 group-hover:scale-[1.02]'
+          ? 'shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-[translate,scale] duration-700 ease-apple group-hover:-translate-y-1.5 group-hover:scale-[1.015]'
           : 'shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_48px_-16px_rgba(0,0,0,0.25)]',
       )}
     >

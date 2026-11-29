@@ -53,7 +53,10 @@ def main():
     settings['NEXTAUTH_URL']=url
     ENV.write_text(''.join(k+'='+v+'\n' for k,v in settings.items())); ENV.chmod(0o600)
     run(compose+['config','--quiet'])
-    run(compose+['build'])
+    build_env={**os.environ,
+        'GIT_COMMIT':output(['git','rev-parse','--short','HEAD']),
+        'BUILT_AT':time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime())}
+    run(compose+['build'],env=build_env)
     run(compose+['run','--rm','--no-deps','web','node','node_modules/tsx/dist/cli.mjs','scripts/seed.ts'])
     run(compose+['up','-d','--force-recreate','web'])
     import urllib.request

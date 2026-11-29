@@ -27,7 +27,7 @@ test('homepage goes directly from projects to contact without an about section',
     await page.goto('/' + locale);
     await expect(page.locator('#about')).toHaveCount(0);
     await expect(page.locator('.main-nav a[href$="#about"]')).toHaveCount(0);
-    await expect(page.locator('#work + #contact')).toHaveCount(1);
+    await expect(page.locator('#projects + #contact')).toHaveCount(1);
   }
 });
 test('theme controls fit alongside navigation on narrow screens', async ({ page }) => {

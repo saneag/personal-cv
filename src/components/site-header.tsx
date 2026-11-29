@@ -1,10 +1,10 @@
-import Link from 'next/link';
 import { HomeLink } from './home-link';
 import { ArrowUpRight } from 'lucide-react';
 import type { Locale } from '@/lib/schema';
 import { labels } from '@/lib/i18n';
 import { LanguageSwitcher } from './language-switcher';
 import { ThemeToggle } from './theme-toggle';
+import { AnchorLink } from './anchor-link';
 import { skipLink } from '@/lib/styles';
 const navLink =
   'flex items-center gap-[3px] whitespace-nowrap text-[#e8e8ed] opacity-80 transition-opacity duration-200 hover:opacity-100';
@@ -28,16 +28,19 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             className="flex gap-8 text-[12px] max-[900px]:gap-5 max-[600px]:mr-auto max-[600px]:gap-2.5 max-[600px]:text-[11px] max-[380px]:min-w-0 max-[380px]:flex-wrap max-[380px]:gap-x-2 max-[380px]:gap-y-1"
             aria-label="Main navigation"
           >
-            <Link className={navLink} href={'/' + locale + '#experience'}>
+            <AnchorLink className={navLink} href={'/' + locale + '#experience'}>
               {t.experience}
-            </Link>
-            <Link className={navLink} href={'/' + locale + '#work'}>
+            </AnchorLink>
+            <AnchorLink className={navLink} href={'/' + locale + '#projects'}>
               {t.work}
-            </Link>
-            <Link className={navLink + ' max-[600px]:hidden'} href={'/' + locale + '#contact'}>
+            </AnchorLink>
+            <AnchorLink
+              className={navLink + ' max-[600px]:hidden'}
+              href={'/' + locale + '#contact'}
+            >
               {t.contact}
               <ArrowUpRight size={13} />
-            </Link>
+            </AnchorLink>
           </nav>
           <div className="flex items-center gap-2.5 justify-self-end max-[600px]:gap-1.5">
             <ThemeToggle locale={locale} />

@@ -35,7 +35,7 @@ export function CaseStudy({
       <SiteHeader locale={locale} />
       <main id="main" className="wrap pb-24">
         <Link
-          href={prefix + '/' + locale + '#work'}
+          href={prefix + '/' + locale + '#projects'}
           className="mt-8 mb-2 inline-flex items-center gap-1.5 text-[14px] text-link"
         >
           <ArrowLeft size={13} />
@@ -140,7 +140,7 @@ export function CaseStudy({
           </div>
         </div>
         <div className="mt-[72px] flex justify-between gap-4 border-t border-divider pt-7">
-          <Link className={textLink} href={prefix + '/' + locale + '#work'}>
+          <Link className={textLink} href={prefix + '/' + locale + '#projects'}>
             <ArrowLeft size={15} />
             {t.back}
           </Link>

@@ -78,7 +78,7 @@ export function PortfolioPage({
                 asChild
                 className="h-12 rounded-[980px] bg-brand px-[26px] text-[17px] font-normal text-white hover:bg-[#0077ed]"
               >
-                <a href="#work">{t.viewWork}</a>
+                <a href="#projects">{t.viewWork}</a>
               </Button>
               <a className={textLink} href={'mailto:' + data.contact.email}>
                 {t.email}
@@ -182,7 +182,21 @@ export function PortfolioPage({
                       <div className={cn(eyebrow, 'mt-2 mb-5')}>{t.certifications}</div>
                       {data.certifications.map((c) => (
                         <div key={c.name}>
-                          <strong className="block text-[19px] tracking-[-0.02em]">{c.name}</strong>
+                          {c.url ? (
+                            <a
+                              href={c.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[19px] font-bold tracking-[-0.02em] hover:underline"
+                            >
+                              {c.name}
+                              <ArrowUpRight size={16} aria-hidden />
+                            </a>
+                          ) : (
+                            <strong className="block text-[19px] tracking-[-0.02em]">
+                              {c.name}
+                            </strong>
+                          )}
                           <span className={eduDetail}>{c.issuer}</span>
                         </div>
                       ))}
@@ -194,7 +208,7 @@ export function PortfolioPage({
           </div>
         </section>
         <section
-          id="work"
+          id="projects"
           className="bg-night pt-[120px] pb-20 text-night-text max-[600px]:pt-[72px] max-[600px]:pb-12"
         >
           <div className="wrap">

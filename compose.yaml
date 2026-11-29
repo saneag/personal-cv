@@ -4,6 +4,8 @@ services:
     build:
       context: .
       args:
+        GIT_COMMIT: ${GIT_COMMIT:-}
+        BUILT_AT: ${BUILT_AT:-}
         NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL}
         NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${NEXT_PUBLIC_TURNSTILE_SITE_KEY:-}
     env_file: .env.production

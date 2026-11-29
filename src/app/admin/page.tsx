@@ -16,7 +16,9 @@ export default async function AdminPage({
     return (
       <div className={errorPage}>
         <h1>Database setup needed</h1>
-        <p>Set MONGODB_URI, then run pnpm seed. Editing is disabled until MongoDB is configured.</p>
+        <p>
+          Set DATABASE_URL, then run pnpm seed. Editing is disabled until PostgreSQL is configured.
+        </p>
       </div>
     );
   try {
@@ -36,7 +38,7 @@ export default async function AdminPage({
     return (
       <div className={errorPage}>
         <h1>Database unavailable</h1>
-        <p>Check Atlas network access and database credentials, then refresh this page.</p>
+        <p>Check PostgreSQL connectivity and database credentials, then refresh this page.</p>
       </div>
     );
   }
