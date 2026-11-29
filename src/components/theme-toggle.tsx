@@ -5,7 +5,7 @@ import { labels } from '@/lib/i18n';
 
 export function ThemeToggle({
   locale,
-  className = 'theme-toggle',
+  className = 'flex size-8 items-center justify-center rounded-full border-0 bg-transparent text-[#d2d2d7] hover:bg-white/12 hover:text-white',
 }: {
   locale: Locale;
   className?: string;
@@ -22,11 +22,11 @@ export function ThemeToggle({
   }
   return (
     <button type="button" className={className} onClick={toggle}>
-      <span className="theme-to-dark">
+      <span className="flex is-dark:hidden">
         <Moon size={16} aria-hidden="true" />
         <span className="sr-only">{t.darkTheme}</span>
       </span>
-      <span className="theme-to-light">
+      <span className="hidden is-dark:flex">
         <Sun size={16} aria-hidden="true" />
         <span className="sr-only">{t.lightTheme}</span>
       </span>

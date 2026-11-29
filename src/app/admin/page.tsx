@@ -3,6 +3,7 @@ import { databaseConfigured } from '@/lib/db';
 import { getDraft, privateContact } from '@/lib/content';
 import { AdminEditor } from '@/components/admin-editor';
 import { AdminLogin } from '@/components/admin-login';
+import { errorPage } from '@/lib/styles';
 export default async function AdminPage({
   searchParams,
 }: {
@@ -13,7 +14,7 @@ export default async function AdminPage({
     return <AdminLogin configured={authConfigured()} denied={Boolean(error)} />;
   if (!databaseConfigured())
     return (
-      <div className="error-page">
+      <div className={errorPage}>
         <h1>Database setup needed</h1>
         <p>Set MONGODB_URI, then run pnpm seed. Editing is disabled until MongoDB is configured.</p>
       </div>
@@ -33,7 +34,7 @@ export default async function AdminPage({
     );
   } catch {
     return (
-      <div className="error-page">
+      <div className={errorPage}>
         <h1>Database unavailable</h1>
         <p>Check Atlas network access and database credentials, then refresh this page.</p>
       </div>

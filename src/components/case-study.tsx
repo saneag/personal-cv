@@ -6,6 +6,8 @@ import { SiteHeader } from './site-header';
 import { DocumentLanguage } from './document-language';
 import type { Portfolio, Project, Locale } from '@/lib/schema';
 import { labels, text } from '@/lib/i18n';
+import { eyebrow, previewBanner, textLink } from '@/lib/styles';
+import { cn } from '@/lib/utils';
 export function CaseStudy({
   data,
   project,
@@ -26,30 +28,37 @@ export function CaseStudy({
     <>
       <DocumentLanguage locale={locale} />
       {preview && (
-        <div className="preview-banner">
+        <div className={previewBanner}>
           {t.preview} · <Link href="/admin">Back to editor</Link>
         </div>
       )}
       <SiteHeader locale={locale} />
-      <main id="main" className="case-page wrap">
-        <Link href={prefix + '/' + locale + '#work'} className="case-back">
+      <main id="main" className="wrap pb-24">
+        <Link
+          href={prefix + '/' + locale + '#work'}
+          className="mt-8 mb-2 inline-flex items-center gap-1.5 text-[14px] text-link"
+        >
           <ArrowLeft size={13} />
           {t.back}
         </Link>
-        <div className="case-heading">
+        <div className="pt-10 pb-12 text-center">
           <div>
-            <div className="eyebrow">
+            <div className={eyebrow}>
               {[text(project.kind, locale), project.year].filter(Boolean).join(' / ')}
             </div>
-            <h1>{project.name}</h1>
+            <h1 className="mt-3 mb-5 text-[length:clamp(48px,8vw,88px)] leading-[1.03] font-bold tracking-[-0.06em]">
+              {project.name}
+            </h1>
           </div>
           <div>
-            <p>{text(project.summary, locale)}</p>
-            <div className="case-links">
+            <p className="mx-auto max-w-[720px] text-[length:clamp(19px,2.2vw,26px)] leading-[1.4] tracking-[-0.025em] text-ink-soft">
+              {text(project.summary, locale)}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-x-7 gap-y-2.5">
               {project.repositories.map((url, i) => (
                 <a
                   key={url}
-                  className="text-link"
+                  className={textLink}
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -62,7 +71,7 @@ export function CaseStudy({
               ))}
               {project.demo && (
                 <a
-                  className="text-link"
+                  className={textLink}
                   href={project.demo}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -73,7 +82,7 @@ export function CaseStudy({
               )}
               {project.video && (
                 <a
-                  className="text-link"
+                  className={textLink}
                   href={project.video}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -85,21 +94,31 @@ export function CaseStudy({
             </div>
           </div>
         </div>
-        <div className="case-visual">
-          <SiteThumbnail project={project} locale={locale} preview={preview} priority />
+        <div className="mx-auto h-[min(560px,62vw)] max-w-[960px] overflow-hidden rounded-[32px] bg-[radial-gradient(80%_90%_at_50%_100%,light-dark(#ececf1,#2c2c2e),var(--paper-alt))] px-14 pt-14 max-[600px]:rounded-3xl max-[600px]:px-5 max-[600px]:pt-6">
+          <SiteThumbnail
+            project={project}
+            locale={locale}
+            preview={preview}
+            priority
+            variant="case"
+          />
         </div>
-        <div className="case-body">
+        <div className="mt-20 grid grid-cols-[240px_1fr] gap-16 max-[900px]:grid-cols-1 max-[900px]:gap-8">
           <aside>
-            <div className="eyebrow">{t.stack}</div>
-            <div className="stack-tags">
+            <div className={cn(eyebrow, 'mb-3.5')}>{t.stack}</div>
+            <div className="flex flex-wrap gap-1.5">
               {project.stack.map((s) => (
-                <Badge variant="outline" key={s}>
+                <Badge
+                  variant="outline"
+                  key={s}
+                  className="rounded-full border-0 bg-paper-alt px-3 py-[5px] text-[12px] font-normal text-ink-detail"
+                >
                   {s}
                 </Badge>
               ))}
             </div>
           </aside>
-          <div className="case-content">
+          <div>
             {(
               [
                 ['problem', t.overview],
@@ -108,20 +127,25 @@ export function CaseStudy({
                 ['lessons', t.lessons],
               ] as const
             ).map(([key, label]) => (
-              <section key={key}>
-                <h2>{label}</h2>
-                <p>{text(project[key], locale)}</p>
+              <section
+                key={key}
+                className="border-t border-divider py-7 first:border-t-0 first:pt-0"
+              >
+                <h2 className="mb-2.5 text-[24px] font-[650] tracking-[-0.035em]">{label}</h2>
+                <p className="text-[18px] leading-[1.6] tracking-[-0.01em] text-ink-detail">
+                  {text(project[key], locale)}
+                </p>
               </section>
             ))}
           </div>
         </div>
-        <div className="case-bottom">
-          <Link className="text-link" href={prefix + '/' + locale + '#work'}>
+        <div className="mt-[72px] flex justify-between gap-4 border-t border-divider pt-7">
+          <Link className={textLink} href={prefix + '/' + locale + '#work'}>
             <ArrowLeft size={15} />
             {t.back}
           </Link>
           {next && next.slug !== project.slug && (
-            <Link className="text-link" href={prefix + '/' + locale + '/projects/' + next.slug}>
+            <Link className={textLink} href={prefix + '/' + locale + '/projects/' + next.slug}>
               {t.next}: {next.name}
               <ArrowUpRight size={15} />
             </Link>

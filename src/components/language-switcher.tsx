@@ -1,23 +1,40 @@
 'use client';
-import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { locales, type Locale } from '@/lib/schema';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+
+const names: Record<Locale, string> = { en: 'English', ro: 'Română', ru: 'Русский' };
+
 export function LanguageSwitcher({ locale }: { locale: Locale }) {
   const path = usePathname();
+  const router = useRouter();
   return (
-    <nav aria-label="Language" className="languages">
-      {locales.map((l) => (
-        <Link
-          key={l}
-          href={path.replace(new RegExp('/' + locale + '(?=/|$)'), '/' + l)}
-          hrefLang={l}
-          lang={l}
-          aria-label={{ en: 'English', ro: 'Română', ru: 'Русский' }[l]}
-          aria-current={l === locale ? 'page' : undefined}
-        >
-          {l.toUpperCase()}
-        </Link>
-      ))}
-    </nav>
+    <Select
+      value={locale}
+      onValueChange={(l) =>
+        router.push(path.replace(new RegExp('/' + locale + '(?=/|$)'), '/' + l))
+      }
+    >
+      <SelectTrigger
+        size="sm"
+        aria-label="Language"
+        className="h-7 gap-1 rounded-full border-0 bg-white/12 px-3 text-[11px] font-medium text-[#d2d2d7] shadow-none hover:bg-white/20 dark:bg-white/12 dark:hover:bg-white/20 [&_svg]:text-[#d2d2d7]"
+      >
+        <SelectValue>{locale.toUpperCase()}</SelectValue>
+      </SelectTrigger>
+      <SelectContent position="popper" align="end" className="border-0">
+        {locales.map((l) => (
+          <SelectItem key={l} value={l} lang={l}>
+            {names[l]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
   );
 }

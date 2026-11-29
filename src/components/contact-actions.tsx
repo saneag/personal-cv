@@ -14,6 +14,8 @@ declare global {
   }
 }
 let scriptPromise: Promise<void> | undefined;
+const contactButton =
+  'h-10 rounded-full border-0 bg-white/10 px-[18px] text-[14px] font-normal text-night-text shadow-none hover:bg-white/18 hover:text-white dark:bg-white/10 dark:hover:bg-white/18';
 function loadTurnstile() {
   return (scriptPromise ||= new Promise((resolve, reject) => {
     if (window.turnstile) {
@@ -127,9 +129,10 @@ export function ContactActions({
   }
   return (
     <>
-      <div className="contact-actions">
+      <div className="mt-8 flex flex-wrap justify-center gap-2.5">
         <Button
           variant="outline"
+          className={contactButton}
           onClick={async () => {
             try {
               await navigator.clipboard.writeText(email);
@@ -143,17 +146,20 @@ export function ContactActions({
           {copied ? <Check size={15} /> : <Copy size={15} />} {copied ? t.copied : t.copy}
         </Button>
         {phone ? (
-          <a className="phone-revealed" href={'tel:' + phone.replace(/[^+0-9]/g, '')}>
+          <a
+            className="flex items-center px-3.5 text-link-night"
+            href={'tel:' + phone.replace(/[^+0-9]/g, '')}
+          >
             {phone}
           </a>
         ) : (
-          <Button variant="ghost" onClick={() => open('phone')}>
+          <Button variant="ghost" className={contactButton} onClick={() => open('phone')}>
             <Phone size={15} />
             {t.phone}
           </Button>
         )}
         {hasCv && (
-          <Button variant="ghost" onClick={() => open('cv')}>
+          <Button variant="ghost" className={contactButton} onClick={() => open('cv')}>
             <Download size={15} />
             {t.cv}
           </Button>
@@ -170,20 +176,32 @@ export function ContactActions({
           opener.current?.focus();
         }}
         aria-labelledby="verification-title"
-        className="verification-dialog"
+        className="m-auto w-[calc(100%-32px)] max-w-[420px] rounded-2xl border border-[color:var(--line)] bg-[color:var(--background)] p-8 text-center text-[color:var(--foreground)] backdrop:bg-[#1c251d80] backdrop:backdrop-blur-sm max-[700px]:p-7"
       >
-        <button className="dialog-close" onClick={close} aria-label={t.close}>
+        <button
+          className="absolute top-5 right-5 flex size-8 items-center justify-center rounded-full border-0 bg-transparent text-[color:var(--muted)] hover:bg-paper-alt hover:text-[color:var(--foreground)]"
+          onClick={close}
+          aria-label={t.close}
+        >
           <X size={20} />
         </button>
-        <h2 id="verification-title" className="dialog-title">
+        <h2
+          id="verification-title"
+          className="m-0 max-w-none px-9 text-[22px] leading-[1.2] font-[650] tracking-[-0.02em] text-balance text-[color:var(--foreground)]"
+        >
           {action === 'cv' ? t.cv : t.phone}
         </h2>
-        <p className="dialog-text">{t.verify}</p>
-        <div ref={widget} className="dialog-widget" />
-        <p role="status" className="dialog-status">
+        <p className="mt-2 max-w-none text-[15px] leading-normal text-[color:var(--muted)]">
+          {t.verify}
+        </p>
+        <div ref={widget} className="mt-5 flex min-h-[65px] justify-center" />
+        <p
+          role="status"
+          className="mt-3 min-h-[18px] max-w-none text-[13px] leading-[1.4] text-[color:var(--muted)]"
+        >
           {busy ? t.loading : message}
         </p>
-        <small>{t.privateNote}</small>
+        <small className="mt-4 block text-[12px] text-[color:var(--muted)]">{t.privateNote}</small>
       </dialog>
     </>
   );

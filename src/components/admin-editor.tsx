@@ -44,6 +44,8 @@ import { languageLevels, matchLevel } from '@/lib/language-levels';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { MonthPicker } from './month-picker';
 import { ThemeToggle } from './theme-toggle';
+import { admin, setupNote, wordmark } from '@/lib/styles';
+import { cn } from '@/lib/utils';
 type Path = (string | number)[];
 interface Confirmation {
   title: string;
@@ -407,7 +409,7 @@ export function AdminEditor({
       if (path[0] === 'languages' && key === 'level') {
         const match = matchLevel(translations);
         return (
-          <div className="admin-field" key={id}>
+          <div className={admin.field} key={id}>
             <Label htmlFor={id}>Level</Label>
             <Select
               value={translations.en}
@@ -434,7 +436,7 @@ export function AdminEditor({
         );
       }
       return (
-        <div className="admin-field" key={id}>
+        <div className={admin.field} key={id}>
           <Label htmlFor={id}>{human(key)}</Label>
           <Textarea
             id={id}
@@ -447,8 +449,8 @@ export function AdminEditor({
     }
     if (Array.isArray(value))
       return (
-        <div className="admin-array" key={id}>
-          <div className="admin-array-head">
+        <div key={id}>
+          <div className={admin.arrayHead}>
             <h3>{human(key)}</h3>
             <Button
               variant="outline"
@@ -489,8 +491,8 @@ export function AdminEditor({
               {value.map((item, i) => {
                 const entry = item as { visible?: boolean };
                 return (
-                  <AccordionItem value={String(i)} className="admin-item" key={id + i}>
-                    <div className="admin-item-controls">
+                  <AccordionItem value={String(i)} className={admin.item} key={id + i}>
+                    <div className={admin.itemControls}>
                       <AccordionTrigger className="flex-row-reverse items-center justify-end gap-3 py-1 hover:no-underline">
                         <span className="flex min-w-0 items-center gap-2">
                           <strong>{entryTitle(item, i)}</strong>
@@ -515,11 +517,8 @@ export function AdminEditor({
             </Accordion>
           ) : (
             value.map((item, i) => (
-              <div
-                className={typeof item === 'object' ? 'admin-item' : 'admin-list-item'}
-                key={id + i}
-              >
-                <div className="admin-item-controls">
+              <div className={typeof item === 'object' ? admin.item : admin.listItem} key={id + i}>
+                <div className={admin.itemControls}>
                   {typeof item === 'object' && <strong>{entryTitle(item, i)}</strong>}
                   {entryControls(value, item, i, path, undefined)}
                 </div>
@@ -531,7 +530,7 @@ export function AdminEditor({
       );
     if (typeof value === 'boolean')
       return (
-        <div key={id} className="admin-switch">
+        <div key={id} className={admin.switch}>
           <Switch id={id} checked={value} onCheckedChange={(checked) => update(path, checked)} />
           <Label htmlFor={id}>
             {key === 'available' ? 'Available for new opportunities' : human(key)}
@@ -541,11 +540,11 @@ export function AdminEditor({
     if (typeof value === 'string') {
       if (key === 'image')
         return (
-          <div className="admin-field" key={id}>
+          <div className={admin.field} key={id}>
             <Label htmlFor={id}>Screenshot · JPEG, PNG, WebP, up to 2 MB</Label>
             {value && (
               <img
-                className="admin-thumbnail"
+                className={admin.thumbnail}
                 src={'/api/assets/' + value + '?preview=1'}
                 alt="Draft screenshot"
               />
@@ -574,7 +573,7 @@ export function AdminEditor({
         );
       const monthField = path[0] === 'experience' && (key === 'start' || key === 'end');
       return (
-        <div className="admin-field" key={id}>
+        <div className={admin.field} key={id}>
           <Label htmlFor={id}>
             {monthField
               ? key === 'start'
@@ -608,12 +607,12 @@ export function AdminEditor({
   }
   return (
     <TooltipProvider>
-      <div className="admin-shell">
-        <aside className="admin-sidebar">
-          <div className="admin-sidebar-head">
+      <div className={admin.shell}>
+        <aside className={admin.sidebar}>
+          <div className={admin.sidebarHead}>
             <a
               href="/en"
-              className="wordmark"
+              className={wordmark}
               onClick={(e) => {
                 if (!dirty) return;
                 e.preventDefault();
@@ -622,7 +621,7 @@ export function AdminEditor({
             >
               ag<span>.</span>
             </a>
-            <ThemeToggle locale="en" className="admin-theme-toggle" />
+            <ThemeToggle locale="en" className={admin.themeToggle} />
           </div>
           <small>CONTENT WORKSPACE</small>
           <nav>
@@ -647,15 +646,15 @@ export function AdminEditor({
             <LogOut size={14} /> Sign out
           </Button>
         </aside>
-        <main className="admin-main">
-          <header className="admin-toolbar">
+        <main className={admin.main}>
+          <header className={admin.toolbar}>
             <div>
               <h1>{titles[section]}</h1>
               <span>
                 {dirty ? 'Unsaved changes' : 'Draft saved'} · Revision {revision}
               </span>
             </div>
-            <div className="admin-toolbar-actions">
+            <div className={admin.toolbarActions}>
               <Button variant="ghost" disabled={busy} onClick={resetToPublished}>
                 <RotateCcw size={14} /> Reset to published
               </Button>
@@ -737,7 +736,7 @@ export function AdminEditor({
               </Hint>
             </div>
           </header>
-          <div className="admin-body">
+          <div className={admin.body}>
             {message && (
               <Alert variant={error ? 'destructive' : 'default'} role={error ? 'alert' : 'status'}>
                 {error ? <CircleAlert /> : <CircleCheck />}
@@ -747,7 +746,7 @@ export function AdminEditor({
               </Alert>
             )}
             {section !== 'private' && (
-              <div className="admin-language">
+              <div className={admin.language}>
                 <span>Editing language</span>
                 <Tabs value={locale} onValueChange={(next) => setLocale(next as Locale)}>
                   <TabsList>
@@ -766,19 +765,19 @@ export function AdminEditor({
                 <small>All three translations are required to publish.</small>
               </div>
             )}
-            <fieldset disabled={busy} className="admin-fields">
+            <fieldset disabled={busy} className={admin.fields}>
               {section === 'private' ? (
                 <>
-                  <div className="setup-note">
+                  <div className={cn(setupNote, 'mb-[25px]')}>
                     <strong>Private settings</strong>
                     <p>
                       These settings take effect immediately and are never included in public
                       content. Phone reveal and downloads still require CAPTCHA verification.
                     </p>
                   </div>
-                  <div className="admin-field">
+                  <div className={admin.field}>
                     <Label htmlFor="private-phone">Phone number</Label>
-                    <div className="admin-field-row">
+                    <div className={admin.fieldRow}>
                       <Input
                         id="private-phone"
                         value={phone}
@@ -802,7 +801,7 @@ export function AdminEditor({
                       </Button>
                     </div>
                   </div>
-                  <div className="admin-field">
+                  <div className={admin.field}>
                     <Label htmlFor="cv-upload">Private CV · PDF up to 5 MB</Label>
                     <p>
                       {cv
