@@ -27,8 +27,9 @@ def main():
     if action not in ('start','restart'): raise RuntimeError('Use start, restart, status, logs, or stop')
     owner=pwd.getpwuid(ROOT.stat().st_uid).pw_name
     git=['runuser','-u',owner,'--','git','-C',str(ROOT)]
-    if output(git+['status','--porcelain','--untracked-files=no']): raise RuntimeError('Commit tracked local changes before deploying')
-    run(git+['pull','--ff-only'])
+    run(git+['fetch','--prune','origin'])
+    run(git+['checkout','--force','-B','main','origin/main'])
+    run(git+['reset','--hard','origin/main'])
     if not ENV.exists(): raise RuntimeError('Create private .env.production first; see DEPLOYMENT.md')
     settings=dict(line.split('=',1) for line in ENV.read_text().splitlines() if '=' in line and not line.startswith('#'))
     port=int(settings.get('WEB_PORT','5008'))
