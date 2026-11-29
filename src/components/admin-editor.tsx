@@ -9,6 +9,7 @@ import {
   CircleCheck,
   CircleX,
   ExternalLink,
+  FileText,
   LogOut,
   Plus,
   Redo2,
@@ -175,6 +176,8 @@ export function AdminEditor({
   const [error, setError] = useState(false);
   const [phone, setPhone] = useState(initialPhone);
   const [cv, setCv] = useState(hasCv);
+  const [cvOpen, setCvOpen] = useState(false);
+  const [cvVersion, setCvVersion] = useState(0);
   const skipUnloadPrompt = useRef(false);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -803,11 +806,35 @@ export function AdminEditor({
                   </div>
                   <div className={admin.field}>
                     <Label htmlFor="cv-upload">Private CV · PDF up to 5 MB</Label>
-                    <p>
-                      {cv
-                        ? 'A private CV is stored. Upload a file to replace it.'
-                        : 'No CV uploaded yet.'}
-                    </p>
+                    {cv ? (
+                      <>
+                        <button
+                          type="button"
+                          className="flex w-fit items-center gap-3 rounded-lg border px-4 py-3 text-left hover:bg-muted"
+                          aria-expanded={cvOpen}
+                          onClick={() => setCvOpen((open) => !open)}
+                        >
+                          <FileText className="size-8 text-red-500" aria-hidden />
+                          <span>
+                            <span className="block font-medium">CV.pdf</span>
+                            <span className="block text-sm text-muted-foreground">
+                              {cvOpen ? 'Click to hide preview' : 'Click to preview'}
+                            </span>
+                          </span>
+                        </button>
+                        {cvOpen && (
+                          <iframe
+                            key={cvVersion}
+                            title="CV preview"
+                            src="/api/admin/cv"
+                            className="h-[70vh] w-full rounded-lg border"
+                          />
+                        )}
+                        <p>Upload a file to replace it.</p>
+                      </>
+                    ) : (
+                      <p>No CV uploaded yet.</p>
+                    )}
                     <Input
                       id="cv-upload"
                       type="file"
@@ -818,6 +845,7 @@ export function AdminEditor({
                           task(async () => {
                             await uploadFile(file, 'cv');
                             setCv(true);
+                            setCvVersion((v) => v + 1);
                             setMessage('Private CV updated.');
                           });
                         e.target.value = '';
