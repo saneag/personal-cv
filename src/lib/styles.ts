@@ -39,6 +39,8 @@ export const admin = {
   itemControls: `mb-3 flex items-center justify-end gap-1 group-data-[state=closed]/item:mb-0 [&>strong]:mr-auto [&>strong]:text-[14px] [&>h3]:min-w-0 [&>h3]:flex-1 ${btn}:size-7`,
   listItem:
     'flex items-center gap-3 [&>:first-child]:order-2 [&>:not(:first-child)]:min-w-0 [&>:not(:first-child)]:flex-1 [&>:not(:first-child)>label]:hidden',
+  galleryRow: 'mb-6 flex gap-3 overflow-x-auto pb-2',
+  galleryItem: `flex w-[240px] shrink-0 flex-col gap-2 rounded-lg border ${line} p-3 [&_label]:sr-only [&>:last-child]:mb-0 [&_img]:aspect-video [&_img]:w-full [&_img]:max-h-none [&_img]:object-cover`,
   switch: 'mr-6 mb-5 inline-flex items-center gap-2.5 text-[12px]',
   thumbnail: `max-h-[220px] rounded-[5px] border ${line} object-contain`,
 };

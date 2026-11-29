@@ -31,10 +31,10 @@ export async function POST(request: Request) {
     if (
       !type ||
       (kind === 'image'
-        ? !type.startsWith('image/') || bytes.length > 2 * 1024 * 1024
+        ? !type.startsWith('image/') || bytes.length > 5 * 1024 * 1024
         : type !== 'application/pdf' || bytes.length > 5 * 1024 * 1024)
     )
-      throw new Error('Use a JPEG, PNG, or WebP up to 2 MB, or PDF up to 5 MB.');
+      throw new Error('Use a JPEG, PNG, or WebP up to 5 MB, or PDF up to 5 MB.');
     if (kind === 'image') {
       bytes = await sharp(bytes, { limitInputPixels: 24_000_000 })
         .rotate()

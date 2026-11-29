@@ -3,6 +3,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { signOut } from 'next-auth/react';
 import {
   ArrowDown,
+  ArrowLeft,
+  ArrowRight,
   ArrowUp,
   Check,
   CircleAlert,
@@ -10,6 +12,7 @@ import {
   CircleX,
   ExternalLink,
   FileText,
+  ImageUp,
   LogOut,
   Plus,
   Redo2,
@@ -109,10 +112,102 @@ function blank(value: unknown): unknown {
     return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, blank(v)]));
   return value;
 }
+const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
+function ImageDropzone({
+  id,
+  value,
+  busy,
+  onFile,
+  onRemove,
+}: {
+  id: string;
+  value: string;
+  busy: boolean;
+  onFile: (file: File) => void;
+  onRemove: () => void;
+}) {
+  const input = useRef<HTMLInputElement>(null);
+  const [dragging, setDragging] = useState(false);
+  function pick(file: File | undefined) {
+    if (file && !busy && imageTypes.includes(file.type)) onFile(file);
+  }
+  return (
+    <div
+      role="button"
+      tabIndex={busy ? -1 : 0}
+      aria-label={value ? 'Replace screenshot' : 'Upload screenshot'}
+      aria-disabled={busy}
+      className={cn(
+        'relative flex min-h-[160px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-foreground/30 text-center text-[13px] text-muted-foreground transition-colors hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        dragging && 'border-solid border-primary bg-primary/10',
+        busy && 'pointer-events-none opacity-60',
+      )}
+      onClick={() => input.current?.click()}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          input.current?.click();
+        }
+      }}
+      onDragOver={(e) => {
+        e.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={() => setDragging(false)}
+      onDrop={(e) => {
+        e.preventDefault();
+        setDragging(false);
+        pick(e.dataTransfer.files[0]);
+      }}
+    >
+      <input
+        ref={input}
+        id={id}
+        type="file"
+        hidden
+        accept={imageTypes.join(',')}
+        onClick={(e) => e.stopPropagation()}
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = '';
+          pick(file);
+        }}
+      />
+      {value ? (
+        <>
+          <img
+            className="max-h-[260px] w-full object-contain"
+            src={'/api/assets/' + value + '?preview=1'}
+            alt="Draft screenshot"
+          />
+          <Button
+            aria-label="Remove screenshot"
+            variant="secondary"
+            size="icon"
+            className="absolute top-2 right-2 size-8"
+            onClick={(e) => {
+              e.stopPropagation();
+              onRemove();
+            }}
+          >
+            <Trash2 size={14} />
+          </Button>
+        </>
+      ) : (
+        <span className="flex flex-col items-center gap-2 p-6">
+          <Upload size={20} />
+          <span>
+            <strong className="font-medium text-foreground">Drag and drop</strong> an image here, or
+            click to choose
+          </span>
+        </span>
+      )}
+    </div>
+  );
+}
 async function uploadFile(file: File, kind: 'image' | 'cv') {
-  const max = kind === 'image' ? 2 * 1024 * 1024 : 5 * 1024 * 1024;
-  if (file.size > max)
-    throw new Error('File is too large. Maximum ' + (kind === 'image' ? '2' : '5') + ' MB.');
+  const max = 5 * 1024 * 1024;
+  if (file.size > max) throw new Error('File is too large. Maximum 5 MB.');
   const bytes = new Uint8Array(await file.arrayBuffer());
   const uploadId = crypto.randomUUID();
   const chunkSize = 512 * 1024;
@@ -341,10 +436,25 @@ export function AdminEditor({
       );
       if (accordionKey) changeOpen(accordionKey, list.length, (state) => state.splice(i, 1));
     }
+    const horizontal = path[path.length - 1] === 'gallery';
+    const project = accordionKey === 'projects' ? (item as Record<string, unknown>) : undefined;
     return (
       <>
+        {project &&
+          (['featured', 'visible'] as const).map((flag) => (
+            <label
+              key={flag}
+              className="mr-2 flex items-center gap-1.5 text-[12px] whitespace-nowrap"
+            >
+              <Switch
+                checked={project[flag] === true}
+                onCheckedChange={(checked) => update([...path, i, flag], checked)}
+              />
+              {human(flag)}
+            </label>
+          ))}
         <Button
-          aria-label="Move up"
+          aria-label={horizontal ? 'Move left' : 'Move up'}
           variant="ghost"
           size="icon"
           disabled={i === 0}
@@ -358,10 +468,10 @@ export function AdminEditor({
               });
           }}
         >
-          <ArrowUp size={14} />
+          {horizontal ? <ArrowLeft size={14} /> : <ArrowUp size={14} />}
         </Button>
         <Button
-          aria-label="Move down"
+          aria-label={horizontal ? 'Move right' : 'Move down'}
           variant="ghost"
           size="icon"
           disabled={i === list.length - 1}
@@ -375,8 +485,35 @@ export function AdminEditor({
               });
           }}
         >
-          <ArrowDown size={14} />
+          {horizontal ? <ArrowRight size={14} /> : <ArrowDown size={14} />}
         </Button>
+        {horizontal && (
+          <>
+            <Button
+              aria-label="Replace screenshot"
+              variant="ghost"
+              size="icon"
+              disabled={busy}
+              onClick={(e) => (e.currentTarget.nextElementSibling as HTMLInputElement).click()}
+            >
+              <ImageUp size={14} />
+            </Button>
+            <input
+              type="file"
+              hidden
+              accept="image/jpeg,image/png,image/webp"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                e.target.value = '';
+                if (file)
+                  task(async () => {
+                    update([...path, i], await uploadFile(file, 'image'));
+                    setMessage('Screenshot replaced. Save the draft to keep it.');
+                  });
+              }}
+            />
+          </>
+        )}
         <Button
           aria-label="Remove entry"
           variant="ghost"
@@ -455,30 +592,65 @@ export function AdminEditor({
         <div key={id}>
           <div className={admin.arrayHead}>
             <h3>{human(key)}</h3>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const template =
-                  value[0] ??
-                  (key === 'projects'
-                    ? initial.projects[0]
-                    : key === 'experience'
-                      ? initial.experience[0]
-                      : key === 'skills'
-                        ? initial.skills[0]
-                        : key === 'languages'
-                          ? initial.languages[0]
-                          : key === 'certifications'
-                            ? initial.certifications[0]
-                            : '');
-                update(path, [...value, blank(template)]);
-                if (accordionKeys.includes(key))
-                  changeOpen(key, value.length, (open) => open.push(true));
-              }}
-            >
-              <Plus size={13} /> Add
-            </Button>
+            {key === 'gallery' ? (
+              <>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={busy}
+                  onClick={(e) => (e.currentTarget.nextElementSibling as HTMLInputElement).click()}
+                >
+                  <Plus size={13} /> Add
+                </Button>
+                <input
+                  type="file"
+                  hidden
+                  multiple
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => {
+                    const files = Array.from(e.target.files ?? []);
+                    e.target.value = '';
+                    if (!files.length) return;
+                    task(async () => {
+                      const ids: string[] = [];
+                      try {
+                        for (const file of files) ids.push(await uploadFile(file, 'image'));
+                      } finally {
+                        if (ids.length) update(path, [...value, ...ids]);
+                      }
+                      setMessage(
+                        `${ids.length} screenshot${ids.length > 1 ? 's' : ''} uploaded. Save the draft to keep ${ids.length > 1 ? 'them' : 'it'}.`,
+                      );
+                    });
+                  }}
+                />
+              </>
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const template =
+                    value[0] ??
+                    (key === 'projects'
+                      ? initial.projects[0]
+                      : key === 'experience'
+                        ? initial.experience[0]
+                        : key === 'skills'
+                          ? initial.skills[0]
+                          : key === 'languages'
+                            ? initial.languages[0]
+                            : key === 'certifications'
+                              ? initial.certifications[0]
+                              : '');
+                  update(path, [...value, blank(template)]);
+                  if (accordionKeys.includes(key))
+                    changeOpen(key, value.length, (open) => open.push(true));
+                }}
+              >
+                <Plus size={13} /> Add
+              </Button>
+            )}
           </div>
           {accordionKeys.includes(key) ? (
             <Accordion
@@ -519,19 +691,31 @@ export function AdminEditor({
               })}
             </Accordion>
           ) : (
-            value.map((item, i) => (
-              <div className={typeof item === 'object' ? admin.item : admin.listItem} key={id + i}>
-                <div className={admin.itemControls}>
-                  {typeof item === 'object' && <strong>{entryTitle(item, i)}</strong>}
-                  {entryControls(value, item, i, path, undefined)}
+            <div className={key === 'gallery' ? admin.galleryRow : undefined}>
+              {value.map((item, i) => (
+                <div
+                  className={
+                    typeof item === 'object'
+                      ? admin.item
+                      : key === 'gallery'
+                        ? admin.galleryItem
+                        : admin.listItem
+                  }
+                  key={id + i}
+                >
+                  <div className={admin.itemControls}>
+                    {typeof item === 'object' && <strong>{entryTitle(item, i)}</strong>}
+                    {entryControls(value, item, i, path, undefined)}
+                  </div>
+                  {fields(item, [...path, i])}
                 </div>
-                {fields(item, [...path, i])}
-              </div>
-            ))
+              ))}
+            </div>
           )}
         </div>
       );
-    if (typeof value === 'boolean')
+    if (typeof value === 'boolean') {
+      if (path[0] === 'projects' && (key === 'featured' || key === 'visible')) return null;
       return (
         <div key={id} className={admin.switch}>
           <Switch id={id} checked={value} onCheckedChange={(checked) => update(path, checked)} />
@@ -540,38 +724,34 @@ export function AdminEditor({
           </Label>
         </div>
       );
+    }
     if (typeof value === 'string') {
-      if (key === 'image' || path[path.length - 2] === 'gallery')
+      if (path[path.length - 2] === 'gallery')
         return (
           <div className={admin.field} key={id}>
-            <Label htmlFor={id}>Screenshot · JPEG, PNG, WebP, up to 2 MB</Label>
-            {value && (
-              <img
-                className={admin.thumbnail}
-                src={'/api/assets/' + value + '?preview=1'}
-                alt="Draft screenshot"
-              />
-            )}
-            <Input
-              id={id}
-              type="file"
-              accept="image/jpeg,image/png,image/webp"
-              disabled={busy}
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                if (file)
-                  task(async () => {
-                    update(path, await uploadFile(file, 'image'));
-                    setMessage('Image uploaded. Save the draft to preview it.');
-                  });
-                e.target.value = '';
-              }}
+            <img
+              className={admin.thumbnail}
+              src={'/api/assets/' + value + '?preview=1'}
+              alt={'Screenshot ' + (Number(key) + 1)}
             />
-            {value && (
-              <Button variant="ghost" size="sm" onClick={() => update(path, '')}>
-                Remove screenshot
-              </Button>
-            )}
+          </div>
+        );
+      if (key === 'image')
+        return (
+          <div className={admin.field} key={id}>
+            <Label htmlFor={id}>Screenshot · JPEG, PNG, WebP, up to 5 MB</Label>
+            <ImageDropzone
+              id={id}
+              value={value}
+              busy={busy}
+              onFile={(file) =>
+                task(async () => {
+                  update(path, await uploadFile(file, 'image'));
+                  setMessage('Image uploaded. Save the draft to keep it.');
+                })
+              }
+              onRemove={() => update(path, '')}
+            />
           </div>
         );
       const monthField = path[0] === 'experience' && (key === 'start' || key === 'end');
