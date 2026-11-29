@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { preconnect } from 'react-dom';
 import { ArrowUpRight } from 'lucide-react';
 import { labels } from '@/lib/i18n';
@@ -13,13 +13,35 @@ export function LivePreview({ url, name, locale }: { url: string; name: string; 
   const [loaded, setLoaded] = useState(false);
   preconnect(url);
 
-  const [mounted, setMounted] = useState(false);
+  const [src, setSrc] = useState<string>();
+  const frame = useRef<HTMLIFrameElement>(null);
 
   // The app picks its layout from window width on first render, so wait for layout.
   useEffect(() => {
-    const frame = requestAnimationFrame(() => requestAnimationFrame(() => setMounted(true)));
-    return () => cancelAnimationFrame(frame);
-  }, []);
+    const root = document.documentElement;
+    const media = window.matchMedia('(prefers-color-scheme: dark)');
+    const currentTheme = () => root.dataset.theme || (media.matches ? 'dark' : 'light');
+    const sync = () =>
+      frame.current?.contentWindow?.postMessage(
+        { type: 'belot:theme', theme: currentTheme() },
+        new URL(url).origin,
+      );
+    const raf = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const next = new URL(url);
+        next.searchParams.set('theme', currentTheme());
+        setSrc(next.toString());
+      }),
+    );
+    const observer = new MutationObserver(sync);
+    observer.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    media.addEventListener('change', sync);
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      media.removeEventListener('change', sync);
+    };
+  }, [url]);
 
   let host = '';
   try {
@@ -49,10 +71,11 @@ export function LivePreview({ url, name, locale }: { url: string; name: string; 
       <div className="relative h-[min(640px,78svh)]">
         {!loaded && <div aria-hidden className="absolute inset-0 bg-[#0a0a0a]" />}
         <iframe
-          src={mounted ? url : undefined}
+          ref={frame}
+          src={src}
           title={`${name} — ${t.visitSite}`}
           loading="eager"
-          onLoad={() => mounted && setLoaded(true)}
+          onLoad={() => src && setLoaded(true)}
           className="relative block h-[min(640px,78svh)] w-full border-0"
         />
       </div>
