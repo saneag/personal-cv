@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 
+import { LocalTime } from '@/components/local-time';
+
 export const metadata: Metadata = {
   title: 'Version',
   robots: { index: false, follow: false },
 };
 
-const rows = [
+const rows: [string, React.ReactNode][] = [
   ['Commit', process.env.APP_COMMIT || 'unknown'],
-  ['Built', process.env.APP_BUILT_AT || 'unknown'],
+  ['Built', <LocalTime key="built" value={process.env.APP_BUILT_AT} />],
   ['Environment', process.env.NODE_ENV],
 ];
 
