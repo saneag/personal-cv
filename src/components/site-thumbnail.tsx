@@ -6,12 +6,14 @@ import { cn } from '@/lib/utils';
 const tones = ['sky', 'violet', 'sand', 'mint', 'rose', 'slate'] as const;
 
 const toneClasses: Record<(typeof tones)[number], string> = {
-  sky: '[--tone-a:#dbe9ff] [--tone-b:#f3f8ff] [--tone-ink:#1d3b6b]',
-  violet: '[--tone-a:#e4dcff] [--tone-b:#f6f2ff] [--tone-ink:#3b2b78]',
-  sand: '[--tone-a:#f3e6d0] [--tone-b:#fbf6ec] [--tone-ink:#5c4521]',
-  mint: '[--tone-a:#d3efe0] [--tone-b:#f0faf4] [--tone-ink:#1f5a3d]',
-  rose: '[--tone-a:#fbd9e0] [--tone-b:#fff2f5] [--tone-ink:#7a2b3c]',
-  slate: '[--tone-a:#dfe3ea] [--tone-b:#f4f5f8] [--tone-ink:#2c3544]',
+  sky: '[--tone-a:light-dark(#dbe9ff,#1b2a44)] [--tone-b:light-dark(#f3f8ff,#14203a)] [--tone-ink:light-dark(#1d3b6b,#bcd4ff)]',
+  violet:
+    '[--tone-a:light-dark(#e4dcff,#2a2347)] [--tone-b:light-dark(#f6f2ff,#1d1833)] [--tone-ink:light-dark(#3b2b78,#d4c8ff)]',
+  sand: '[--tone-a:light-dark(#f3e6d0,#3a3022)] [--tone-b:light-dark(#fbf6ec,#2a2218)] [--tone-ink:light-dark(#5c4521,#ecd9b8)]',
+  mint: '[--tone-a:light-dark(#d3efe0,#1c3a2c)] [--tone-b:light-dark(#f0faf4,#14291f)] [--tone-ink:light-dark(#1f5a3d,#b4e6cd)]',
+  rose: '[--tone-a:light-dark(#fbd9e0,#40222a)] [--tone-b:light-dark(#fff2f5,#2e181e)] [--tone-ink:light-dark(#7a2b3c,#f6c0cb)]',
+  slate:
+    '[--tone-a:light-dark(#dfe3ea,#262b35)] [--tone-b:light-dark(#f4f5f8,#1b1f27)] [--tone-ink:light-dark(#2c3544,#cfd5e0)]',
 };
 const dots = ['bg-[#ff5f57]', 'bg-[#febc2e]', 'bg-[#28c840]'];
 
@@ -48,7 +50,7 @@ export function SiteThumbnail({
   return (
     <div
       className={cn(
-        'w-full overflow-hidden rounded-t-xl bg-white',
+        'w-full overflow-hidden rounded-t-xl bg-[light-dark(#fff,#1c1c1e)]',
         toneClasses[toneFor(project.slug)],
         variant === 'card'
           ? 'shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_48px_-16px_rgba(0,0,0,0.5)] transition-[translate,scale] duration-700 ease-apple group-hover:-translate-y-1.5 group-hover:scale-[1.015]'
@@ -56,13 +58,13 @@ export function SiteThumbnail({
       )}
     >
       <div
-        className="flex h-[34px] items-center gap-1.5 border-b border-black/6 bg-[#f5f5f7] px-3.5"
+        className="flex h-[34px] items-center gap-1.5 border-b border-[light-dark(rgba(0,0,0,0.06),rgba(255,255,255,0.08))] bg-[light-dark(#f5f5f7,#2c2c2e)] px-3.5"
         aria-hidden="true"
       >
         {dots.map((color) => (
           <span key={color} className={cn('size-[9px] rounded-full', color)} />
         ))}
-        <em className="mx-auto max-w-[60%] -translate-x-6 truncate rounded-md bg-white px-7 py-[3px] text-[11px] text-ink-soft not-italic">
+        <em className="mx-auto max-w-[60%] -translate-x-6 truncate rounded-md bg-[light-dark(#fff,#1c1c1e)] px-7 py-[3px] text-[11px] text-ink-soft not-italic">
           {host || t.comingSoon}
         </em>
       </div>

@@ -35,6 +35,7 @@ export const projectSchema = z
     demo: url.or(z.literal('')),
     video: url.or(z.literal('')),
     image: asset,
+    gallery: z.array(asset).max(10).default([]),
     featured: z.boolean(),
     visible: z.boolean(),
   })
@@ -131,3 +132,5 @@ function flattenLocalized(value: unknown, prefix = ''): Record<string, string> {
 export function isLocale(value: string): value is Locale {
   return locales.includes(value as Locale);
 }
+export const isProjectShown = (p: { visible: boolean }) =>
+  p.visible || process.env.NODE_ENV !== 'production';

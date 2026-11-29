@@ -143,7 +143,7 @@
         "ru": "Веб- и мобильное приложение"
       },
       "summary": {
-        "en": "A scorekeeping companion for Belot, built for the table and the screen.",
+        "en": "A score tracker for Belot card games, available on web and mobile.",
         "ro": "Un instrument de evidență a scorului la Belot, pentru web și mobil.",
         "ru": "Помощник для подсчёта очков в белоте — в браузере и на телефоне."
       },
@@ -184,7 +184,7 @@
         "Playwright"
       ],
       "repositories": ["https://github.com/saneag/belot"],
-      "demo": "https://belot-web.vercel.app/",
+      "demo": "https://belot-score.sanea.dev/",
       "video": "",
       "image": "",
       "featured": true,

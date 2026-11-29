@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { ArrowLeft, ArrowUpRight, Github } from 'lucide-react';
 import { Badge } from './ui/badge';
+import { LivePreview } from './live-preview';
+import { ScreenshotCarousel } from './screenshot-carousel';
 import { SiteThumbnail } from './site-thumbnail';
 import { SiteHeader } from './site-header';
 import { DocumentLanguage } from './document-language';
-import type { Portfolio, Project, Locale } from '@/lib/schema';
+import { isProjectShown, type Portfolio, type Project, type Locale } from '@/lib/schema';
 import { labels, text } from '@/lib/i18n';
 import { eyebrow, previewBanner, textLink } from '@/lib/styles';
 import { cn } from '@/lib/utils';
@@ -21,7 +23,7 @@ export function CaseStudy({
 }) {
   const t = labels[locale];
   const prefix = preview ? '/admin/preview' : '';
-  const visible = data.projects.filter((p) => p.visible);
+  const visible = data.projects.filter(isProjectShown);
   const index = visible.findIndex((p) => p.slug === project.slug);
   const next = visible[(index + 1) % visible.length];
   return (
@@ -94,15 +96,28 @@ export function CaseStudy({
             </div>
           </div>
         </div>
-        <div className="mx-auto h-[min(560px,62vw)] max-w-[960px] overflow-hidden rounded-[32px] bg-[radial-gradient(80%_90%_at_50%_100%,light-dark(#ececf1,#2c2c2e),var(--paper-alt))] px-14 pt-14 max-[600px]:rounded-3xl max-[600px]:px-5 max-[600px]:pt-6">
-          <SiteThumbnail
-            project={project}
+        {project.demo && !project.image && (
+          <LivePreview url={project.demo} name={project.name} locale={locale} />
+        )}
+        {project.image && (
+          <div className="mx-auto h-[min(560px,62vw)] max-w-[960px] overflow-hidden rounded-[32px] bg-[radial-gradient(80%_90%_at_50%_100%,light-dark(#ececf1,#2c2c2e),var(--paper-alt))] px-14 pt-14 max-[600px]:rounded-3xl max-[600px]:px-5 max-[600px]:pt-6">
+            <SiteThumbnail
+              project={project}
+              locale={locale}
+              preview={preview}
+              priority
+              variant="case"
+            />
+          </div>
+        )}
+        {project.gallery.some(Boolean) && (
+          <ScreenshotCarousel
+            images={project.gallery.filter(Boolean)}
+            name={project.name}
             locale={locale}
             preview={preview}
-            priority
-            variant="case"
           />
-        </div>
+        )}
         <div className="mt-20 grid grid-cols-[240px_1fr] gap-16 max-[900px]:grid-cols-1 max-[900px]:gap-8">
           <aside>
             <div className={cn(eyebrow, 'mb-3.5')}>{t.stack}</div>

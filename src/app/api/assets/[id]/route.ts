@@ -1,3 +1,4 @@
+import { isProjectShown } from '@/lib/schema';
 import { readAsset } from '@/lib/db';
 import { getPortfolio } from '@/lib/content';
 import { isOwner } from '@/lib/auth';
@@ -9,7 +10,11 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const preview = new URL(request.url).searchParams.get('preview') === '1';
     if (preview) {
       if (!(await isOwner())) return new Response(null, { status: 401, headers: privateHeaders });
-    } else if (!(await getPortfolio()).projects.some((p) => p.visible && p.image === id))
+    } else if (
+      !(await getPortfolio()).projects.some(
+        (p) => isProjectShown(p) && (p.image === id || p.gallery.includes(id)),
+      )
+    )
       return new Response(null, { status: 404 });
     const file = await readAsset(id, 'image');
     if (!file) return new Response(null, { status: 404 });

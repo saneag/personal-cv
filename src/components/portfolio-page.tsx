@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Github, Linkedin, MapPin } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import type { Locale, Portfolio } from '@/lib/schema';
+import { isProjectShown, type Locale, type Portfolio } from '@/lib/schema';
 import { labels, text } from '@/lib/i18n';
 import {
   eyebrow,
@@ -33,8 +33,8 @@ export function PortfolioPage({
   hasCv?: boolean;
 }) {
   const t = labels[locale];
-  const featured = data.projects.filter((p) => p.visible && p.featured);
-  const earlier = data.projects.filter((p) => p.visible && !p.featured);
+  const featured = data.projects.filter((p) => isProjectShown(p) && p.featured);
+  const earlier = data.projects.filter((p) => isProjectShown(p) && !p.featured);
   const date = (value: string) =>
     new Intl.DateTimeFormat(locale, { month: 'short', year: 'numeric' }).format(
       new Date(value + '-01T12:00:00Z'),

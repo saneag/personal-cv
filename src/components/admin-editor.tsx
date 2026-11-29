@@ -538,7 +538,7 @@ export function AdminEditor({
         </div>
       );
     if (typeof value === 'string') {
-      if (key === 'image')
+      if (key === 'image' || path[path.length - 2] === 'gallery')
         return (
           <div className={admin.field} key={id}>
             <Label htmlFor={id}>Screenshot · JPEG, PNG, WebP, up to 2 MB</Label>
