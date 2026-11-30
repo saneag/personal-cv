@@ -170,13 +170,20 @@
   background: var(--selection);
   color: var(--foreground);
 }
+html[data-input='keyboard'] a:focus-visible,
+html[data-input='keyboard'] button:focus-visible,
+html[data-input='keyboard'] input:focus-visible,
+html[data-input='keyboard'] textarea:focus-visible,
+html[data-input='keyboard'] select:focus-visible {
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: 2px;
+}
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 1.5px solid var(--focus-ring);
-  outline-offset: 2px;
+  outline: none;
 }
 @media (prefers-reduced-motion: reduce) {
   html {

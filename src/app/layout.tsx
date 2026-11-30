@@ -1,6 +1,7 @@
 import { cookies, headers } from 'next/headers';
 import type { Metadata } from 'next';
 import { PageScrollbar } from '@/components/page-scrollbar';
+import { InputModality } from '@/components/input-modality';
 import './globals.css';
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'),
@@ -18,6 +19,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {children}
         <PageScrollbar />
+        <InputModality />
       </body>
     </html>
   );
