@@ -142,7 +142,7 @@ export function ScreenshotCarousel({
             key={id + i}
             aria-roledescription="slide"
             aria-label={`${i + 1} / ${images.length}`}
-            className="m-0 shrink-0 snap-center overflow-hidden rounded-[24px] bg-paper-alt shadow-[0_0_0_1px_var(--line)] first:ml-auto last:mr-auto"
+            className="m-0 shrink-0 snap-center overflow-hidden rounded-[24px] first:ml-auto last:mr-auto"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
