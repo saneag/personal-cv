@@ -19,6 +19,7 @@ export const setupNote =
   'rounded-lg border border-[color:light-dark(#dbe0d2,#38383a)] bg-[color:light-dark(#edf0e6,#1c1c1e)] p-5 text-[13px] leading-[1.8] [&_strong]:mb-[7px] [&_strong]:block';
 
 const line = 'border-[color:var(--line)]';
+const softLine = 'border-[color:var(--line)]/40';
 const muted = 'text-[color:var(--muted)]';
 const btn = '[&_[data-slot=button]]';
 export const admin = {
@@ -32,15 +33,15 @@ export const admin = {
   body: 'max-w-[1000px] px-9 py-8 max-[900px]:p-6 max-[600px]:p-5 [&>[data-slot=alert]]:mb-[22px]',
   language: `mb-[30px] flex flex-wrap items-center gap-[9px] text-[11px] [&>span]:mr-[9px] [&>span]:${muted} [&>small]:ml-auto [&>small]:${muted} max-[600px]:[&>small]:mx-0 max-[600px]:[&>small]:my-1 max-[600px]:[&>small]:w-full`,
   fields: 'm-0 min-w-0 border-0 p-0',
-  field: `mb-[22px] flex flex-col items-stretch gap-[9px] [&>label]:text-[12px] [&>label]:font-medium [&_small]:text-[10px] [&_small]:${muted} [&_input]:bg-[color:var(--paper)] [&_input]:text-[13px] [&_textarea]:min-h-20 [&_textarea]:bg-[color:var(--paper)] [&_textarea]:text-[13px] [&_[data-slot=popover-trigger]]:bg-[color:var(--paper)] [&_[data-slot=popover-trigger]]:text-[13px] [&_[data-slot=popover-trigger]]:${line} [&_[data-slot=select-trigger]]:bg-[color:var(--paper)] [&_[data-slot=select-trigger]]:text-[13px] [&_[data-slot=select-trigger]]:${line} [&>[data-slot=button]]:self-start [&>p]:text-[12px] [&>p]:${muted}`,
+  field: `mb-[22px] flex flex-col items-stretch gap-[9px] [&>label]:text-[12px] [&>label]:font-medium [&_small]:text-[10px] [&_small]:${muted} [&_input]:text-[13px] [&_textarea]:min-h-20 [&_textarea]:text-[13px] [&_[data-slot=popover-trigger]]:text-[13px] [&_[data-slot=select-trigger]]:border-transparent [&_[data-slot=select-trigger]]:bg-foreground/[0.06] [&_[data-slot=select-trigger]]:text-[13px] [&>[data-slot=button]]:self-start [&>p]:text-[12px] [&>p]:${muted}`,
   fieldRow: 'flex gap-2 [&>input]:min-w-0 [&>input]:flex-1',
   arrayHead: 'mb-4 flex items-center justify-between [&_h3]:text-[17px]',
-  item: `group/item mb-5 rounded-lg border ${line} bg-[color:var(--paper)] p-6 max-[600px]:p-[15px]`,
+  item: `group/item mb-5 rounded-lg border ${softLine} bg-[color:var(--paper)] p-6 max-[600px]:p-[15px]`,
   itemControls: `mb-3 flex items-center justify-end gap-1 group-data-[state=closed]/item:mb-0 [&>strong]:mr-auto [&>strong]:text-[14px] [&>h3]:min-w-0 [&>h3]:flex-1 ${btn}:size-7`,
   listItem:
     'flex items-center gap-3 [&>:first-child]:order-2 [&>:not(:first-child)]:min-w-0 [&>:not(:first-child)]:flex-1 [&>:not(:first-child)>label]:hidden',
   galleryRow: 'mb-6 flex gap-3 overflow-x-auto pb-2',
-  galleryItem: `flex w-[240px] shrink-0 flex-col gap-2 rounded-lg border ${line} p-3 [&_label]:sr-only [&>:last-child]:mb-0 [&_img]:aspect-video [&_img]:w-full [&_img]:max-h-none [&_img]:object-cover`,
+  galleryItem: `flex w-[240px] shrink-0 flex-col gap-2 rounded-lg border ${softLine} p-3 [&_label]:sr-only [&>:last-child]:mb-0 [&_img]:aspect-video [&_img]:w-full [&_img]:max-h-none [&_img]:object-cover`,
   switch: 'mr-6 mb-5 inline-flex items-center gap-2.5 text-[12px]',
-  thumbnail: `max-h-[220px] rounded-[5px] border ${line} object-contain`,
+  thumbnail: `max-h-[220px] rounded-[5px] border ${softLine} object-contain`,
 };

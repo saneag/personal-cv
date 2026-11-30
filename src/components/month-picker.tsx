@@ -24,7 +24,7 @@ export function MonthPicker({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button id={id} variant="outline" className="w-full justify-start font-normal">
+        <Button id={id} variant="secondary" className="w-full justify-start font-normal">
           <CalendarIcon size={14} />
           {monthLabel(value, 'en', emptyLabel)}
         </Button>

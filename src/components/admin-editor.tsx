@@ -138,7 +138,7 @@ function ImageDropzone({
       aria-label={value ? 'Replace screenshot' : 'Upload screenshot'}
       aria-disabled={busy}
       className={cn(
-        'relative flex min-h-[160px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-foreground/30 text-center text-[13px] text-muted-foreground transition-colors hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
+        'relative flex min-h-[160px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-foreground/20 text-center text-[13px] text-muted-foreground transition-colors hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
         dragging && 'border-solid border-primary bg-primary/10',
         busy && 'pointer-events-none opacity-60',
       )}
@@ -595,7 +595,7 @@ export function AdminEditor({
             {key === 'gallery' ? (
               <>
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="sm"
                   disabled={busy}
                   onClick={(e) => (e.currentTarget.nextElementSibling as HTMLInputElement).click()}
@@ -627,7 +627,7 @@ export function AdminEditor({
               </>
             ) : (
               <Button
-                variant="outline"
+                variant="secondary"
                 size="sm"
                 onClick={() => {
                   const template =
@@ -843,7 +843,7 @@ export function AdminEditor({
               </Button>
               <Hint text="Undo">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="icon"
                   aria-label="Undo"
                   disabled={busy || history.past.length === 0}
@@ -854,7 +854,7 @@ export function AdminEditor({
               </Hint>
               <Hint text="Redo">
                 <Button
-                  variant="outline"
+                  variant="secondary"
                   size="icon"
                   aria-label="Redo"
                   disabled={busy || history.future.length === 0}
@@ -864,7 +864,7 @@ export function AdminEditor({
                 </Button>
               </Hint>
               <Hint text={dirty ? 'Save your draft to preview it' : undefined}>
-                <Button variant="outline" asChild>
+                <Button variant="secondary" asChild>
                   <a
                     href={'/admin/preview/' + locale}
                     target="_blank"
@@ -884,12 +884,12 @@ export function AdminEditor({
                 </Button>
               </Hint>
               <Hint text={!dirty ? 'There are no unsaved changes' : undefined}>
-                <Button variant="outline" disabled={busy || !dirty} onClick={discardChanges}>
+                <Button variant="secondary" disabled={busy || !dirty} onClick={discardChanges}>
                   <CircleX size={14} /> Discard changes
                 </Button>
               </Hint>
               <Hint text={!dirty ? 'There are no unsaved changes' : undefined}>
-                <Button variant="outline" disabled={busy || !dirty} onClick={() => save('save')}>
+                <Button variant="secondary" disabled={busy || !dirty} onClick={() => save('save')}>
                   <Save size={14} /> Save draft
                 </Button>
               </Hint>
@@ -967,7 +967,7 @@ export function AdminEditor({
                         onChange={(e) => setPhone(e.target.value)}
                       />
                       <Button
-                        variant="outline"
+                        variant="secondary"
                         onClick={() =>
                           task(async () => {
                             const response = await fetch('/api/admin/contact', {
@@ -1049,7 +1049,7 @@ export function AdminEditor({
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             {confirmation?.alternative && (
-              <AlertDialogAction variant="outline" onClick={confirmation.alternative.run}>
+              <AlertDialogAction variant="secondary" onClick={confirmation.alternative.run}>
                 {confirmation.alternative.label}
               </AlertDialogAction>
             )}
