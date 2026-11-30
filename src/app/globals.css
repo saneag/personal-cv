@@ -15,7 +15,7 @@
   --color-destructive: light-dark(#b42318, #ff6961);
   --color-border: var(--line);
   --color-input: var(--line);
-  --color-ring: var(--link);
+  --color-ring: var(--focus-ring);
   --color-card: var(--paper);
   --color-card-foreground: var(--foreground);
   --color-popover: var(--paper);
@@ -113,6 +113,7 @@
   --night-text: #f5f5f7;
   --night-soft: #a1a1a6;
   --accent: #0071e3;
+  --focus-ring: light-dark(#1d1d1f, #fff);
   --link: light-dark(#0066cc, #2997ff);
   --link-night: #2997ff;
 }
@@ -174,8 +175,8 @@ button:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 3px solid var(--link);
-  outline-offset: 5px;
+  outline: 1.5px solid var(--focus-ring);
+  outline-offset: 2px;
 }
 @media (prefers-reduced-motion: reduce) {
   html {
