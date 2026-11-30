@@ -16,16 +16,16 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         {t.skip}
       </a>
       <header className="sticky top-0 z-30 bg-[rgba(22,22,23,0.92)] text-(--night-text) backdrop-blur-[20px] backdrop-saturate-[180%]">
-        <div className="wrap grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-6 max-[600px]:flex max-[600px]:gap-3 max-[380px]:h-auto max-[380px]:min-h-12 max-[380px]:py-1.5">
+        <div className="wrap grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-6 max-[600px]:gap-3 max-[380px]:flex max-[380px]:h-auto max-[380px]:min-h-12 max-[380px]:py-1.5">
           <HomeLink
             href={'/' + locale}
-            className="justify-self-start text-[24px] leading-none font-bold tracking-[-2px] text-white max-[600px]:hidden"
+            className="justify-self-start text-[24px] leading-none font-bold tracking-[-2px] text-white"
             aria-label="Alexandr Garstea home"
           >
             ag<span>.</span>
           </HomeLink>
           <nav
-            className="flex gap-8 text-[12px] max-[900px]:gap-5 max-[600px]:mr-auto max-[600px]:gap-2.5 max-[600px]:text-[11px] max-[380px]:min-w-0 max-[380px]:flex-wrap max-[380px]:gap-x-2 max-[380px]:gap-y-1"
+            className="flex gap-8 text-[12px] max-[900px]:gap-5 max-[380px]:mr-auto max-[600px]:gap-2.5 max-[600px]:text-[11px] max-[380px]:min-w-0 max-[380px]:flex-wrap max-[380px]:gap-x-2 max-[380px]:gap-y-1"
             aria-label="Main navigation"
           >
             <AnchorLink className={navLink} href={'/' + locale + '#experience'}>

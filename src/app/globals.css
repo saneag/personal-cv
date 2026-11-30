@@ -140,6 +140,7 @@
     scrollbar-color: color-mix(in srgb, currentColor 30%, transparent) transparent;
   }
   html {
+    background: var(--night);
     scrollbar-width: none;
     scroll-behavior: smooth;
     scroll-padding-top: 48px;

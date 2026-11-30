@@ -49,7 +49,7 @@ export function PortfolioPage({
       )}
       <SiteHeader locale={locale} />
       <main id="main">
-        <section className="relative flex min-h-[calc(100svh-48px)] items-center justify-center overflow-hidden bg-background px-6 pt-20 pb-24 text-center">
+        <section className="relative flex min-h-[calc(100svh-48px)] items-center justify-center overflow-hidden bg-background px-6 pt-20 pb-24 text-center max-[600px]:pt-8 max-[600px]:pb-16">
           <div
             className="pointer-events-none absolute -top-[20%] -right-[10%] -left-[10%] h-[90%] animate-drift bg-[radial-gradient(40%_50%_at_25%_40%,rgba(41,151,255,0.28),transparent_70%),radial-gradient(35%_45%_at_72%_30%,rgba(191,90,242,0.22),transparent_70%),radial-gradient(30%_40%_at_55%_65%,rgba(255,159,10,0.16),transparent_70%)] blur-[40px]"
             aria-hidden="true"
@@ -248,7 +248,7 @@ export function PortfolioPage({
         </section>
       </main>
       <footer className="border-t border-[#1d1d1f] bg-night text-night-soft">
-        <div className="wrap flex min-h-[88px] items-center gap-6 text-[12px] max-[600px]:flex-wrap max-[600px]:gap-x-5 max-[600px]:gap-y-3 max-[600px]:py-5">
+        <div className="wrap flex min-h-[88px] items-center gap-6 text-[12px] max-[600px]:flex-col max-[600px]:justify-center max-[600px]:gap-3 max-[600px]:py-8 max-[600px]:text-center">
           <HomeLink
             className="text-[22px] leading-none font-bold tracking-[-2px] text-white hover:text-white"
             href={'/' + locale}
@@ -258,7 +258,7 @@ export function PortfolioPage({
           <span>
             © {new Date().getFullYear()} {data.profile.name}
           </span>
-          <div className="ml-auto flex gap-6">
+          <div className="ml-auto flex gap-6 max-[600px]:ml-0">
             <a
               className="flex items-center gap-1.5 hover:text-white"
               href={data.contact.github}
