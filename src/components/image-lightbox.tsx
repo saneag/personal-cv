@@ -44,7 +44,7 @@ export function ImageLightbox({
           <img
             src={src}
             alt={alt}
-            className="max-h-[90vh] max-w-[90vw] rounded-lg object-contain shadow-2xl"
+            className="h-[90vh] w-[90vw] rounded-lg object-contain shadow-2xl"
           />
           <DialogPrimitive.Close
             aria-label="Close"
