@@ -19,7 +19,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
         <div className="wrap grid h-12 grid-cols-[1fr_auto_1fr] items-center gap-6 max-[600px]:flex max-[600px]:gap-3 max-[380px]:h-auto max-[380px]:min-h-12 max-[380px]:py-1.5">
           <HomeLink
             href={'/' + locale}
-            className="text-[24px] leading-none font-bold tracking-[-2px] text-white max-[600px]:hidden"
+            className="justify-self-start text-[24px] leading-none font-bold tracking-[-2px] text-white max-[600px]:hidden"
             aria-label="Alexandr Garstea home"
           >
             ag<span>.</span>
