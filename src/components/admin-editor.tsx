@@ -84,6 +84,13 @@ const titles: Record<string, string> = {
 };
 const accordionKeys = ['projects', 'languages', 'skills', 'experience', 'certifications'];
 const human = (s: string) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
+const isGallery = (key: unknown) => key === 'gallery' || key === 'galleryLight';
+const themedLabels: Record<string, string> = {
+  gallery: 'Gallery · dark theme (also the default)',
+  galleryLight: 'Gallery · light theme (optional)',
+  previewVideo: 'Home page preview video · dark theme (also the default)',
+  previewVideoLight: 'Home page preview video · light theme (optional)',
+};
 function entrySubtitle(item: unknown) {
   const { role, issuer } = item as { role?: { en?: unknown }; issuer?: unknown };
   if (typeof role?.en === 'string') return role.en;
@@ -457,7 +464,7 @@ export function AdminEditor({
       );
       if (accordionKey) changeOpen(accordionKey, list.length, (state) => state.splice(i, 1));
     }
-    const horizontal = path[path.length - 1] === 'gallery';
+    const horizontal = isGallery(path[path.length - 1]);
     const project = accordionKey === 'projects' ? (item as Record<string, unknown>) : undefined;
     return (
       <>
@@ -612,8 +619,8 @@ export function AdminEditor({
       return (
         <div key={id}>
           <div className={admin.arrayHead}>
-            <h3>{human(key)}</h3>
-            {key === 'gallery' ? (
+            <h3>{themedLabels[key] ?? human(key)}</h3>
+            {isGallery(key) ? (
               <>
                 <Button
                   variant="secondary"
@@ -712,13 +719,13 @@ export function AdminEditor({
               })}
             </Accordion>
           ) : (
-            <div className={key === 'gallery' ? admin.galleryRow : undefined}>
+            <div className={isGallery(key) ? admin.galleryRow : undefined}>
               {value.map((item, i) => (
                 <div
                   className={
                     typeof item === 'object'
                       ? admin.item
-                      : key === 'gallery'
+                      : isGallery(key)
                         ? admin.galleryItem
                         : admin.listItem
                   }
@@ -747,7 +754,7 @@ export function AdminEditor({
       );
     }
     if (typeof value === 'string') {
-      if (path[path.length - 2] === 'gallery')
+      if (isGallery(path[path.length - 2]))
         return (
           <div className={admin.field} key={id}>
             <img
@@ -757,10 +764,10 @@ export function AdminEditor({
             />
           </div>
         );
-      if (key === 'previewVideo')
+      if (key === 'previewVideo' || key === 'previewVideoLight')
         return (
           <div className={admin.field} key={id}>
-            <Label htmlFor={id}>Home page preview video · MP4 or WebM, up to 100 MB</Label>
+            <Label htmlFor={id}>{themedLabels[key]} · MP4 or WebM, up to 100 MB</Label>
             <ImageDropzone
               id={id}
               value={value}

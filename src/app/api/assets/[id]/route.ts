@@ -24,7 +24,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     } else if (
       !(await getPortfolio()).projects.some(
         (p) =>
-          isProjectShown(p) && (p.image === id || p.previewVideo === id || p.gallery.includes(id)),
+          isProjectShown(p) &&
+          [p.image, p.previewVideo, p.previewVideoLight, ...p.gallery, ...p.galleryLight].includes(
+            id,
+          ),
       )
     )
       return new Response(null, { status: 404 });

@@ -48,7 +48,9 @@ export function SiteThumbnail({
 }) {
   const t = labels[locale];
   const host = hostOf(project.demo);
-  const hasVideo = Boolean(project.previewVideo) && variant === 'card';
+  const hasVideo = Boolean(project.previewVideo || project.previewVideoLight) && variant === 'card';
+  const videoUrl = (id: string) => '/api/assets/' + id + (preview ? '?preview=1' : '');
+  const themed = Boolean(project.previewVideo && project.previewVideoLight);
   return (
     <div
       className={cn(
@@ -73,16 +75,23 @@ export function SiteThumbnail({
         </div>
       )}
       <div className="relative aspect-[16/10] bg-[linear-gradient(145deg,var(--tone-a),var(--tone-b))]">
-        {hasVideo && project.previewVideo ? (
-          <PreviewVideo
-            src={'/api/assets/' + project.previewVideo + (preview ? '?preview=1' : '')}
-            poster={
-              project.image
-                ? '/api/assets/' + project.image + (preview ? '?preview=1' : '')
-                : undefined
-            }
-            label={project.name + ' — ' + t.screenshot}
-          />
+        {hasVideo ? (
+          <>
+            <PreviewVideo
+              src={videoUrl(project.previewVideo || project.previewVideoLight)}
+              poster={project.image ? videoUrl(project.image) : undefined}
+              label={project.name + ' — ' + t.screenshot}
+              className={themed ? 'is-light:hidden' : undefined}
+            />
+            {themed && (
+              <PreviewVideo
+                src={videoUrl(project.previewVideoLight)}
+                poster={project.image ? videoUrl(project.image) : undefined}
+                label={project.name + ' — ' + t.screenshot}
+                className="hidden is-light:block"
+              />
+            )}
+          </>
         ) : project.image ? (
           <Image
             src={'/api/assets/' + project.image + (preview ? '?preview=1' : '')}

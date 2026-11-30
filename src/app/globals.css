@@ -82,6 +82,16 @@
     animation-range: entry 15% entry 75%;
   }
 }
+@custom-variant is-light {
+  @media not (prefers-color-scheme: dark) {
+    :root:not([data-theme='dark']) & {
+      @slot;
+    }
+  }
+  :root[data-theme='light'] & {
+    @slot;
+  }
+}
 @custom-variant is-dark {
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme='light']) & {

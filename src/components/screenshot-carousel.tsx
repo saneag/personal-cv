@@ -10,11 +10,13 @@ export function ScreenshotCarousel({
   name,
   locale,
   preview = false,
+  lazy = false,
 }: {
   images: string[];
   name: string;
   locale: Locale;
   preview?: boolean;
+  lazy?: boolean;
 }) {
   const t = labels[locale];
   const track = useRef<HTMLDivElement>(null);
@@ -48,14 +50,14 @@ export function ScreenshotCarousel({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const imgs = Array.from(track.current?.querySelectorAll('img') ?? []);
+    const imgs = lazy ? [] : Array.from(track.current?.querySelectorAll('img') ?? []);
     Promise.all(
       imgs.map((img) => (img.complete ? Promise.resolve() : img.decode().catch(() => undefined))),
     ).then(() => {
       setReady(true);
       measure();
     });
-  }, [measure, images.length]);
+  }, [measure, images.length, lazy]);
 
   useEffect(() => {
     measure();
@@ -146,7 +148,7 @@ export function ScreenshotCarousel({
             <img
               src={'/api/assets/' + id + (preview ? '?preview=1' : '')}
               alt={`${name} — ${t.screenshot} ${i + 1}`}
-              loading="eager"
+              loading={lazy ? 'lazy' : 'eager'}
               draggable={false}
               className="block h-[min(70svh,520px)] w-auto max-w-[85vw] object-contain"
             />

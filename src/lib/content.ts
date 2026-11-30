@@ -20,7 +20,7 @@ export const getPortfolio = unstable_cache(
     if (!doc) throw new Error('Portfolio content has not been initialized. Run pnpm seed.');
     return portfolioSchema.parse(doc.published);
   },
-  [CONTENT_TAG],
+  [CONTENT_TAG, 'themed-media'],
   { tags: [CONTENT_TAG], revalidate: 3600 },
 );
 export async function getDraft() {
@@ -78,7 +78,9 @@ export async function publishDraft(revision: number) {
     if (!(await db.query('SELECT id FROM assets WHERE id=$1 AND kind=$2', [id, 'image'])).rowCount)
       throw new Error('A project screenshot is missing.');
   }
-  for (const id of new Set(data.projects.map((p) => p.previewVideo).filter(Boolean))) {
+  for (const id of new Set(
+    data.projects.flatMap((p) => [p.previewVideo, p.previewVideoLight]).filter(Boolean),
+  )) {
     if (!(await db.query('SELECT id FROM assets WHERE id=$1 AND kind=$2', [id, 'video'])).rowCount)
       throw new Error('A project preview video is missing.');
   }

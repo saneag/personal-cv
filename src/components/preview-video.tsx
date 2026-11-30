@@ -1,15 +1,18 @@
 'use client';
 import { useEffect, useRef } from 'react';
+import { cn } from '@/lib/utils';
 
 // The source is only attached once the card is on screen, so nothing downloads before that.
 export function PreviewVideo({
   src,
   poster,
   label,
+  className,
 }: {
   src: string;
   poster?: string;
   label: string;
+  className?: string;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
 
@@ -38,7 +41,7 @@ export function PreviewVideo({
       playsInline
       preload="none"
       aria-label={label}
-      className="absolute inset-0 size-full object-cover object-top"
+      className={cn('absolute inset-0 size-full object-cover object-top', className)}
     />
   );
 }

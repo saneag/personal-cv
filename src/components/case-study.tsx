@@ -110,13 +110,32 @@ export function CaseStudy({
             />
           </div>
         )}
-        {project.gallery.some(Boolean) && (
-          <ScreenshotCarousel
-            images={project.gallery.filter(Boolean)}
-            name={project.name}
-            locale={locale}
-            preview={preview}
-          />
+        {(project.gallery.some(Boolean) || project.galleryLight.some(Boolean)) && (
+          <>
+            <div className={project.galleryLight.some(Boolean) ? 'is-light:hidden' : undefined}>
+              <ScreenshotCarousel
+                images={(project.gallery.some(Boolean)
+                  ? project.gallery
+                  : project.galleryLight
+                ).filter(Boolean)}
+                name={project.name}
+                locale={locale}
+                preview={preview}
+                lazy={project.galleryLight.some(Boolean)}
+              />
+            </div>
+            {project.galleryLight.some(Boolean) && (
+              <div className="hidden is-light:block">
+                <ScreenshotCarousel
+                  images={project.galleryLight.filter(Boolean)}
+                  name={project.name}
+                  locale={locale}
+                  preview={preview}
+                  lazy
+                />
+              </div>
+            )}
+          </>
         )}
         <div className="mt-20 grid grid-cols-[240px_1fr] gap-16 max-[900px]:grid-cols-1 max-[900px]:gap-8">
           <aside>
