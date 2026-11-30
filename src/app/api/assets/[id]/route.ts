@@ -64,7 +64,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
         'Content-Type': file.content_type || 'application/octet-stream',
         'Content-Length': String(file.length),
         'X-Content-Type-Options': 'nosniff',
-        ...(preview ? privateHeaders : { 'Cache-Control': 'public, max-age=0, must-revalidate' }),
+        ...(preview ? privateHeaders : { 'Cache-Control': 'public, max-age=31536000, immutable' }),
       },
     });
   } catch {
