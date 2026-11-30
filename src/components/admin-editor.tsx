@@ -13,7 +13,9 @@ import {
   ExternalLink,
   FileText,
   ImageUp,
+  Ellipsis,
   LogOut,
+  Menu,
   Plus,
   Redo2,
   RotateCcw,
@@ -38,7 +40,9 @@ import {
 } from './ui/alert-dialog';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from './ui/sheet';
 import { Input } from './ui/input';
+import { Popover, PopoverContent, PopoverTrigger } from './ui/popover';
 import { Switch } from './ui/switch';
 import { Tabs, TabsList, TabsTrigger } from './ui/tabs';
 import { Textarea } from './ui/textarea';
@@ -289,6 +293,8 @@ export function AdminEditor({
   const [history, setHistory] = useState<History<Portfolio>>(emptyHistory);
   const lastEdit = useRef({ key: '', time: 0 });
   const [revision, setRevision] = useState(initialRevision);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [actionsOpen, setActionsOpen] = useState(false);
   const [section, setSection] = useState(
     Object.hasOwn(titles, initialSection) ? initialSection : 'profile',
   );
@@ -861,11 +867,12 @@ export function AdminEditor({
   return (
     <TooltipProvider>
       <div className={admin.shell}>
-        <aside className={admin.sidebar}>
+        <aside className={cn(admin.sidebar, admin.aside)}>
           <div className={admin.sidebarHead}>
             <a
               href="/en"
               className={wordmark}
+              aria-label="Open the main page"
               onClick={(e) => {
                 if (!dirty) return;
                 e.preventDefault();
@@ -882,7 +889,9 @@ export function AdminEditor({
               <button
                 key={key}
                 aria-current={section === key ? 'page' : undefined}
-                onClick={() => openSection(key)}
+                onClick={() => {
+                  openSection(key);
+                }}
               >
                 {label}
               </button>
@@ -890,25 +899,87 @@ export function AdminEditor({
           </nav>
           <Button
             variant="ghost"
-            onClick={() =>
-              dirty
-                ? leaveWith(() => signOut({ callbackUrl: '/admin' }))
-                : signOut({ callbackUrl: '/admin' })
-            }
+            onClick={() => {
+              if (dirty) leaveWith(() => signOut({ callbackUrl: '/admin' }));
+              else signOut({ callbackUrl: '/admin' });
+            }}
           >
             <LogOut size={14} /> Sign out
           </Button>
         </aside>
+        <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
+          <SheetContent className={admin.sidebar}>
+            <SheetTitle className="sr-only">Menu</SheetTitle>
+            <SheetDescription className="sr-only">Editor sections and site link</SheetDescription>
+            <div className={admin.sidebarHead}>
+              <a
+                href="/en"
+                className={wordmark}
+                aria-label="Open the main page"
+                onClick={(e) => {
+                  if (!dirty) return;
+                  e.preventDefault();
+                  setMenuOpen(false);
+                  leaveWith(() => window.location.assign('/en'));
+                }}
+              >
+                ag<span>.</span>
+              </a>
+              <ThemeToggle locale="en" className={admin.themeToggle} />
+            </div>
+            <small>CONTENT WORKSPACE</small>
+            <nav>
+              {Object.entries(titles).map(([key, label]) => (
+                <button
+                  key={key}
+                  aria-current={section === key ? 'page' : undefined}
+                  onClick={() => {
+                    setMenuOpen(false);
+                    openSection(key);
+                  }}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <Button
+              variant="ghost"
+              onClick={() => {
+                setMenuOpen(false);
+                if (dirty) leaveWith(() => signOut({ callbackUrl: '/admin' }));
+                else signOut({ callbackUrl: '/admin' });
+              }}
+            >
+              <LogOut size={14} /> Sign out
+            </Button>
+          </SheetContent>
+        </Sheet>
         <main className={admin.main}>
           <header className={admin.toolbar}>
-            <div>
-              <h1>{titles[section]}</h1>
-              <span>
-                {dirty ? 'Unsaved changes' : 'Draft saved'} · Revision {revision}
-              </span>
+            <div className="flex items-center gap-3.5">
+              <Button
+                variant="secondary"
+                size="icon"
+                className={admin.menuButton}
+                aria-label="Open menu"
+                onClick={() => setMenuOpen(true)}
+              >
+                <Menu size={16} />
+              </Button>
+              <div>
+                <h1>{titles[section]}</h1>
+                <span>
+                  {dirty ? 'Unsaved changes' : 'Draft saved'} · Revision {revision}
+                </span>
+              </div>
             </div>
-            <div className={admin.toolbarActions}>
-              <Button variant="ghost" disabled={busy} onClick={resetToPublished}>
+            <div className={cn(admin.toolbarActions, 'max-[600px]:hidden')}>
+              <Button
+                variant="ghost"
+                data-action="reset"
+                disabled={busy}
+                onClick={resetToPublished}
+              >
                 <RotateCcw size={14} /> Reset to published
               </Button>
               <Hint text="Undo">
@@ -920,6 +991,7 @@ export function AdminEditor({
                   onClick={() => step(undo)}
                 >
                   <Undo2 size={14} />
+                  <span className="sr-only">Undo</span>
                 </Button>
               </Hint>
               <Hint text="Redo">
@@ -931,6 +1003,7 @@ export function AdminEditor({
                   onClick={() => step(redo)}
                 >
                   <Redo2 size={14} />
+                  <span className="sr-only">Redo</span>
                 </Button>
               </Hint>
               <Hint text={dirty ? 'Save your draft to preview it' : undefined}>
@@ -1109,6 +1182,106 @@ export function AdminEditor({
             </fieldset>
           </div>
         </main>
+        <Popover open={actionsOpen} onOpenChange={setActionsOpen}>
+          <PopoverTrigger asChild>
+            <Button
+              size="icon"
+              aria-label="Open actions"
+              className="fixed right-5 bottom-5 z-40 size-12 rounded-full shadow-lg min-[601px]:hidden"
+            >
+              <Ellipsis size={20} />
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent
+            side="top"
+            align="end"
+            sideOffset={10}
+            className="flex w-48 flex-col gap-1.5 p-2 [&>div]:contents [&_span.sr-only]:not-sr-only [&_[data-slot=button]]:w-full [&_[data-slot=button]]:px-3 [&_[data-action=reset]]:bg-destructive [&_[data-action=reset]]:text-white [&_[data-action=reset]:hover]:bg-destructive/90 [&_[data-slot=button]]:justify-start [&_[data-slot=button]]:text-[12px] [&>span]:flex"
+            onClick={() => setActionsOpen(false)}
+          >
+            <Button variant="ghost" data-action="reset" disabled={busy} onClick={resetToPublished}>
+              <RotateCcw size={14} /> Reset to published
+            </Button>
+            <Hint text="Undo">
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Undo"
+                disabled={busy || history.past.length === 0}
+                onClick={() => step(undo)}
+              >
+                <Undo2 size={14} />
+                <span className="sr-only">Undo</span>
+              </Button>
+            </Hint>
+            <Hint text="Redo">
+              <Button
+                variant="secondary"
+                size="icon"
+                aria-label="Redo"
+                disabled={busy || history.future.length === 0}
+                onClick={() => step(redo)}
+              >
+                <Redo2 size={14} />
+                <span className="sr-only">Redo</span>
+              </Button>
+            </Hint>
+            <Hint text={dirty ? 'Save your draft to preview it' : undefined}>
+              <Button variant="secondary" asChild>
+                <a
+                  href={'/admin/preview/' + locale}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-disabled={dirty || undefined}
+                  className="aria-disabled:cursor-not-allowed aria-disabled:opacity-50 aria-disabled:hover:bg-background"
+                  onClick={(e) => {
+                    if (dirty) {
+                      e.preventDefault();
+                      setError(true);
+                      setMessage('Save your draft before previewing.');
+                    }
+                  }}
+                >
+                  <ExternalLink size={14} /> Preview
+                </a>
+              </Button>
+            </Hint>
+            <Hint text={!dirty ? 'There are no unsaved changes' : undefined}>
+              <Button variant="secondary" disabled={busy || !dirty} onClick={discardChanges}>
+                <CircleX size={14} /> Discard changes
+              </Button>
+            </Hint>
+            <Hint text={!dirty ? 'There are no unsaved changes' : undefined}>
+              <Button variant="secondary" disabled={busy || !dirty} onClick={() => save('save')}>
+                <Save size={14} /> Save draft
+              </Button>
+            </Hint>
+            <Hint
+              text={
+                dirty
+                  ? 'Save your draft before publishing'
+                  : !unpublished
+                    ? 'The published version is already up to date'
+                    : undefined
+              }
+            >
+              <Button
+                disabled={busy || dirty || !unpublished}
+                onClick={() =>
+                  ask({
+                    title: 'Publish the saved draft?',
+                    description:
+                      'The draft goes live in all three languages on the next page load.',
+                    action: 'Publish',
+                    run: () => save('publish'),
+                  })
+                }
+              >
+                <Check size={14} /> Publish
+              </Button>
+            </Hint>
+          </PopoverContent>
+        </Popover>
       </div>
       <AlertDialog open={confirmOpen} onOpenChange={setConfirmOpen}>
         <AlertDialogContent>

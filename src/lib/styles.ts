@@ -24,10 +24,13 @@ const muted = 'text-[color:var(--muted)]';
 const btn = '[&_[data-slot=button]]';
 export const admin = {
   shell: 'flex min-h-screen max-[600px]:block',
-  sidebar: `sticky top-0 flex h-screen w-[230px] shrink-0 flex-col gap-7 border-r ${line} bg-[color:light-dark(#eeefe7,#161617)] px-[22px] py-8 max-[900px]:w-[180px] max-[900px]:px-[15px] max-[900px]:py-[25px] max-[600px]:relative max-[600px]:h-auto max-[600px]:w-auto max-[600px]:p-5 [&>small]:text-[9px] [&>small]:tracking-[0.12em] [&>small]:${muted} max-[600px]:[&>small]:hidden [&>nav]:flex [&>nav]:flex-col [&>nav]:gap-1.5 max-[600px]:[&>nav]:flex-row max-[600px]:[&>nav]:flex-wrap max-[600px]:[&>nav]:gap-0 [&>nav>button]:rounded-[5px] [&>nav>button]:px-3 [&>nav>button]:py-2.5 [&>nav>button]:text-left [&>nav>button]:text-[12px] [&>nav>button]:text-[color:light-dark(#68705e,#a1a1a6)] max-[600px]:[&>nav>button]:p-2 max-[600px]:[&>nav>button]:text-[10px] [&>nav>button[aria-current]]:bg-[color:light-dark(#dfe5d5,#2c2c2e)] [&>nav>button[aria-current]]:text-[color:light-dark(#283b21,#f5f5f7)] [&>[data-slot=button]]:mt-auto [&>[data-slot=button]]:justify-start [&>[data-slot=button]]:text-[11px] max-[600px]:[&>[data-slot=button]]:absolute max-[600px]:[&>[data-slot=button]]:top-[17px] max-[600px]:[&>[data-slot=button]]:right-4`,
-  sidebarHead: 'flex items-center gap-3.5',
+  sidebar: `gap-7 border-[color:var(--line)] bg-[color:light-dark(#eeefe7,#161617)] px-[22px] py-8 [&>small]:text-[9px] [&>small]:tracking-[0.12em] [&>small]:${muted} [&>nav]:flex [&>nav]:flex-col [&>nav]:gap-1.5 [&>nav>button]:rounded-[5px] [&>nav>button]:px-3 [&>nav>button]:py-2.5 [&>nav>button]:text-left [&>nav>button]:text-[12px] [&>nav>button]:text-[color:light-dark(#68705e,#a1a1a6)] [&>nav>button[aria-current]]:bg-[color:light-dark(#dfe5d5,#2c2c2e)] [&>nav>button[aria-current]]:text-[color:light-dark(#283b21,#f5f5f7)] [&>[data-slot=button]]:mt-auto [&>[data-slot=button]]:justify-start [&>[data-slot=button]]:text-[11px]`,
+  aside:
+    'sticky top-0 hidden h-screen w-[230px] shrink-0 flex-col border-r min-[601px]:flex max-[900px]:w-[180px] max-[900px]:px-[15px] max-[900px]:py-[25px]',
+  sidebarHead: 'flex items-center justify-between gap-3.5',
   themeToggle: `flex size-8 items-center justify-center rounded-full border ${line} bg-transparent text-foreground hover:bg-[color:var(--paper)]`,
   main: 'min-w-0 flex-1',
+  menuButton: 'min-[601px]:hidden',
   toolbar: `sticky top-0 z-5 flex items-center justify-between gap-5 border-b ${line} bg-[color:light-dark(#f8f8f3f5,#161617f5)] px-9 py-7 backdrop-blur-sm max-[900px]:flex-wrap max-[900px]:p-[22px] max-[600px]:relative max-[600px]:p-5 [&_h1]:text-[23px] [&_h1]:tracking-[-0.03em] [&_span]:text-[10px] [&_span]:${muted}`,
   toolbarActions: `flex gap-2 max-[900px]:flex-wrap ${btn}:text-[11px] max-[600px]:${btn}:p-2 max-[600px]:${btn}:text-[10px]`,
   body: 'max-w-[1000px] px-9 py-8 max-[900px]:p-6 max-[600px]:p-5 [&>[data-slot=alert]]:mb-[22px]',
