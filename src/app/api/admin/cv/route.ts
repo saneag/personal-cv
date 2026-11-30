@@ -1,7 +1,8 @@
 import { isOwner } from '@/lib/auth';
-import { readAsset } from '@/lib/db';
-import { privateContact } from '@/lib/content';
-import { privateHeaders } from '@/lib/http';
+import { revalidateTag } from 'next/cache';
+import { deleteAsset, getDb, readAsset } from '@/lib/db';
+import { CV_TAG, privateContact } from '@/lib/content';
+import { privateHeaders, sameOrigin } from '@/lib/http';
 
 export async function GET() {
   if (!(await isOwner())) return new Response(null, { status: 401, headers: privateHeaders });
@@ -20,5 +21,27 @@ export async function GET() {
     });
   } catch {
     return new Response(null, { status: 503, headers: privateHeaders });
+  }
+}
+
+export async function DELETE(request: Request) {
+  if (!sameOrigin(request))
+    return Response.json({ error: 'Invalid origin' }, { status: 403, headers: privateHeaders });
+  if (!(await isOwner())) return new Response(null, { status: 401, headers: privateHeaders });
+  try {
+    const contact = await privateContact();
+    if (contact?.cvAssetId) {
+      await (
+        await getDb()
+      ).query('UPDATE private_contact SET cv_asset_id=NULL WHERE id=$1', ['contact']);
+      await deleteAsset(contact.cvAssetId);
+      revalidateTag(CV_TAG, { expire: 0 });
+    }
+    return Response.json({ ok: true }, { headers: privateHeaders });
+  } catch {
+    return Response.json(
+      { error: 'Could not remove the CV' },
+      { status: 503, headers: privateHeaders },
+    );
   }
 }

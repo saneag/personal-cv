@@ -11,6 +11,7 @@ import {
   CircleCheck,
   CircleX,
   ExternalLink,
+  Eye,
   FileText,
   ImageUp,
   Ellipsis,
@@ -244,6 +245,11 @@ async function uploadVideo(file: File) {
   if (!response.ok) throw new Error(result.error || 'Upload failed');
   return result.id as string;
 }
+function formatSize(bytes: number) {
+  return bytes < 1024 * 1024
+    ? Math.max(1, Math.round(bytes / 1024)) + ' KB'
+    : (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+}
 async function uploadFile(file: File, kind: 'image' | 'cv') {
   const max = 5 * 1024 * 1024;
   if (file.size > max) throw new Error('File is too large. Maximum 5 MB.');
@@ -314,6 +320,9 @@ export function AdminEditor({
   const [cv, setCv] = useState(hasCv);
   const [cvOpen, setCvOpen] = useState(false);
   const [cvVersion, setCvVersion] = useState(0);
+  const [cvInfo, setCvInfo] = useState<{ name: string; size: number } | null>(null);
+  const [cvDragging, setCvDragging] = useState(false);
+  const cvInput = useRef<HTMLInputElement>(null);
   const skipUnloadPrompt = useRef(false);
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
@@ -864,6 +873,21 @@ export function AdminEditor({
       return Object.entries(value).map(([k, v]) => fields(v, [...path, k]));
     return null;
   }
+  function pickCv(file: File | undefined) {
+    if (!file || busy) return;
+    if (file.type !== 'application/pdf') {
+      setError(true);
+      setMessage('The CV must be a PDF file.');
+      return;
+    }
+    task(async () => {
+      await uploadFile(file, 'cv');
+      setCv(true);
+      setCvInfo({ name: file.name, size: file.size });
+      setCvVersion((v) => v + 1);
+      setMessage('Private CV updated.');
+    });
+  }
   return (
     <TooltipProvider>
       <div className={admin.shell}>
@@ -1129,51 +1153,115 @@ export function AdminEditor({
                   </div>
                   <div className={admin.field}>
                     <Label htmlFor="cv-upload">Private CV · PDF up to 5 MB</Label>
-                    {cv ? (
-                      <>
+                    <div
+                      className={cn(
+                        'rounded-xl border border-dashed border-foreground/20 p-4 transition-colors',
+                        cvDragging && 'border-solid border-primary bg-primary/10',
+                        busy && 'pointer-events-none opacity-60',
+                      )}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        setCvDragging(true);
+                      }}
+                      onDragLeave={() => setCvDragging(false)}
+                      onDrop={(e) => {
+                        e.preventDefault();
+                        setCvDragging(false);
+                        pickCv(e.dataTransfer.files[0]);
+                      }}
+                    >
+                      <input
+                        ref={cvInput}
+                        id="cv-upload"
+                        type="file"
+                        hidden
+                        accept="application/pdf"
+                        onChange={(e) => {
+                          pickCv(e.target.files?.[0]);
+                          e.target.value = '';
+                        }}
+                      />
+                      {cv ? (
+                        <div className="flex flex-wrap items-center gap-3">
+                          <FileText className="size-9 shrink-0 text-red-500" aria-hidden />
+                          <div className="min-w-40 flex-1">
+                            <span className="block truncate font-medium">
+                              {cvInfo?.name ?? 'CV.pdf'}
+                            </span>
+                            <span className="flex items-center gap-1.5 text-sm text-muted-foreground">
+                              <CircleCheck
+                                size={14}
+                                className="shrink-0 text-[#2f9e44]"
+                                aria-hidden
+                              />
+                              Uploaded{cvInfo ? ' · ' + formatSize(cvInfo.size) : ''}
+                            </span>
+                          </div>
+                          <div className="flex gap-2">
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              aria-expanded={cvOpen}
+                              onClick={() => setCvOpen((open) => !open)}
+                            >
+                              <Eye size={14} /> {cvOpen ? 'Hide' : 'Preview'}
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="secondary"
+                              onClick={() => cvInput.current?.click()}
+                            >
+                              <Upload size={14} /> Replace
+                            </Button>
+                            <Button
+                              type="button"
+                              variant="destructive"
+                              onClick={() =>
+                                ask({
+                                  title: 'Remove the CV?',
+                                  description:
+                                    'The CV will no longer be available to download from the site.',
+                                  action: 'Remove',
+                                  run: () =>
+                                    task(async () => {
+                                      const response = await fetch('/api/admin/cv', {
+                                        method: 'DELETE',
+                                      });
+                                      if (!response.ok) throw new Error('Could not remove the CV');
+                                      setCv(false);
+                                      setCvOpen(false);
+                                      setCvInfo(null);
+                                      setMessage('Private CV removed.');
+                                    }),
+                                })
+                              }
+                            >
+                              <Trash2 size={14} /> Remove
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
                         <button
                           type="button"
-                          className="flex w-fit items-center gap-3 rounded-lg border px-4 py-3 text-left hover:bg-muted"
-                          aria-expanded={cvOpen}
-                          onClick={() => setCvOpen((open) => !open)}
+                          className="flex w-full flex-col items-center gap-2 py-6 text-center text-[13px] text-muted-foreground"
+                          onClick={() => cvInput.current?.click()}
                         >
-                          <FileText className="size-8 text-red-500" aria-hidden />
+                          <Upload size={22} aria-hidden />
                           <span>
-                            <span className="block font-medium">CV.pdf</span>
-                            <span className="block text-sm text-muted-foreground">
-                              {cvOpen ? 'Click to hide preview' : 'Click to preview'}
-                            </span>
+                            <strong className="font-medium text-foreground">Choose a PDF</strong> or
+                            drag it here
                           </span>
                         </button>
-                        {cvOpen && (
-                          <iframe
-                            key={cvVersion}
-                            title="CV preview"
-                            src="/api/admin/cv"
-                            className="h-[70vh] w-full rounded-lg border"
-                          />
-                        )}
-                        <p>Upload a file to replace it.</p>
-                      </>
-                    ) : (
-                      <p>No CV uploaded yet.</p>
+                      )}
+                    </div>
+                    {cv && cvOpen && (
+                      <iframe
+                        key={cvVersion}
+                        title="CV preview"
+                        src="/api/admin/cv"
+                        className="h-[70vh] w-full rounded-lg border"
+                      />
                     )}
-                    <Input
-                      id="cv-upload"
-                      type="file"
-                      accept="application/pdf"
-                      onChange={(e) => {
-                        const file = e.target.files?.[0];
-                        if (file)
-                          task(async () => {
-                            await uploadFile(file, 'cv');
-                            setCv(true);
-                            setCvVersion((v) => v + 1);
-                            setMessage('Private CV updated.');
-                          });
-                        e.target.value = '';
-                      }}
-                    />
                   </div>
                 </>
               ) : (

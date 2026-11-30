@@ -59,6 +59,11 @@ export async function storeAsset(bytes: Buffer, kind: string, contentType: strin
   }
   return id;
 }
+export async function deleteAsset(id: string) {
+  const path = assetPath(id);
+  await (await getDb()).query('DELETE FROM assets WHERE id=$1', [id]);
+  await unlink(path).catch(() => {});
+}
 export async function readAsset(id: string, kind: string) {
   const path = assetPath(id);
   const { rows } = await (
