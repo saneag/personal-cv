@@ -2,6 +2,7 @@ import Image from 'next/image';
 import type { Project, Locale } from '@/lib/schema';
 import { labels } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
+import { PreviewVideo } from './preview-video';
 
 const tones = ['sky', 'violet', 'sand', 'mint', 'rose', 'slate'] as const;
 
@@ -47,6 +48,7 @@ export function SiteThumbnail({
 }) {
   const t = labels[locale];
   const host = hostOf(project.demo);
+  const hasVideo = Boolean(project.previewVideo) && variant === 'card';
   return (
     <div
       className={cn(
@@ -57,19 +59,31 @@ export function SiteThumbnail({
           : 'shadow-[0_0_0_1px_rgba(0,0,0,0.08),0_24px_48px_-16px_rgba(0,0,0,0.25)]',
       )}
     >
-      <div
-        className="flex h-[34px] items-center gap-1.5 border-b border-[light-dark(rgba(0,0,0,0.06),rgba(255,255,255,0.08))] bg-[light-dark(#f5f5f7,#2c2c2e)] px-3.5"
-        aria-hidden="true"
-      >
-        {dots.map((color) => (
-          <span key={color} className={cn('size-[9px] rounded-full', color)} />
-        ))}
-        <em className="mx-auto max-w-[60%] -translate-x-6 truncate rounded-md bg-[light-dark(#fff,#1c1c1e)] px-7 py-[3px] text-[11px] text-ink-soft not-italic">
-          {host || t.comingSoon}
-        </em>
-      </div>
+      {!hasVideo && (
+        <div
+          className="flex h-[34px] items-center gap-1.5 border-b border-[light-dark(rgba(0,0,0,0.06),rgba(255,255,255,0.08))] bg-[light-dark(#f5f5f7,#2c2c2e)] px-3.5"
+          aria-hidden="true"
+        >
+          {dots.map((color) => (
+            <span key={color} className={cn('size-[9px] rounded-full', color)} />
+          ))}
+          <em className="mx-auto max-w-[60%] -translate-x-6 truncate rounded-md bg-[light-dark(#fff,#1c1c1e)] px-7 py-[3px] text-[11px] text-ink-soft not-italic">
+            {host || t.comingSoon}
+          </em>
+        </div>
+      )}
       <div className="relative aspect-[16/10] bg-[linear-gradient(145deg,var(--tone-a),var(--tone-b))]">
-        {project.image ? (
+        {hasVideo && project.previewVideo ? (
+          <PreviewVideo
+            src={'/api/assets/' + project.previewVideo + (preview ? '?preview=1' : '')}
+            poster={
+              project.image
+                ? '/api/assets/' + project.image + (preview ? '?preview=1' : '')
+                : undefined
+            }
+            label={project.name + ' — ' + t.screenshot}
+          />
+        ) : project.image ? (
           <Image
             src={'/api/assets/' + project.image + (preview ? '?preview=1' : '')}
             alt={project.name + ' — ' + t.screenshot}

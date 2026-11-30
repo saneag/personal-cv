@@ -35,6 +35,7 @@ export const projectSchema = z
     demo: url.or(z.literal('')),
     video: url.or(z.literal('')),
     image: asset,
+    previewVideo: asset.default(''),
     gallery: z.array(asset).max(10).default([]),
     featured: z.boolean(),
     visible: z.boolean(),

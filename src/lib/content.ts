@@ -78,6 +78,10 @@ export async function publishDraft(revision: number) {
     if (!(await db.query('SELECT id FROM assets WHERE id=$1 AND kind=$2', [id, 'image'])).rowCount)
       throw new Error('A project screenshot is missing.');
   }
+  for (const id of new Set(data.projects.map((p) => p.previewVideo).filter(Boolean))) {
+    if (!(await db.query('SELECT id FROM assets WHERE id=$1 AND kind=$2', [id, 'video'])).rowCount)
+      throw new Error('A project preview video is missing.');
+  }
   const result = await db.query(
     'UPDATE content SET published=$1, updated_at=now(), revision=revision+1 WHERE id=$2 AND revision=$3',
     [data, 'portfolio', revision],

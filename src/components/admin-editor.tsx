@@ -119,23 +119,29 @@ function ImageDropzone({
   busy,
   onFile,
   onRemove,
+  accept = imageTypes,
+  noun = 'screenshot',
+  preview,
 }: {
   id: string;
   value: string;
   busy: boolean;
   onFile: (file: File) => void;
   onRemove: () => void;
+  accept?: string[];
+  noun?: string;
+  preview?: React.ReactNode;
 }) {
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   function pick(file: File | undefined) {
-    if (file && !busy && imageTypes.includes(file.type)) onFile(file);
+    if (file && !busy && accept.includes(file.type)) onFile(file);
   }
   return (
     <div
       role="button"
       tabIndex={busy ? -1 : 0}
-      aria-label={value ? 'Replace screenshot' : 'Upload screenshot'}
+      aria-label={(value ? 'Replace ' : 'Upload ') + noun}
       aria-disabled={busy}
       className={cn(
         'relative flex min-h-[160px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-foreground/20 text-center text-[13px] text-muted-foreground transition-colors hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
@@ -165,7 +171,7 @@ function ImageDropzone({
         id={id}
         type="file"
         hidden
-        accept={imageTypes.join(',')}
+        accept={accept.join(',')}
         onClick={(e) => e.stopPropagation()}
         onChange={(e) => {
           const file = e.target.files?.[0];
@@ -175,13 +181,15 @@ function ImageDropzone({
       />
       {value ? (
         <>
-          <img
-            className="max-h-[260px] w-full object-contain"
-            src={'/api/assets/' + value + '?preview=1'}
-            alt="Draft screenshot"
-          />
+          {preview ?? (
+            <img
+              className="max-h-[260px] w-full object-contain"
+              src={'/api/assets/' + value + '?preview=1'}
+              alt="Draft screenshot"
+            />
+          )}
           <Button
-            aria-label="Remove screenshot"
+            aria-label={'Remove ' + noun}
             variant="secondary"
             size="icon"
             className="absolute top-2 right-2 size-8"
@@ -197,13 +205,26 @@ function ImageDropzone({
         <span className="flex flex-col items-center gap-2 p-6">
           <Upload size={20} />
           <span>
-            <strong className="font-medium text-foreground">Drag and drop</strong> an image here, or
-            click to choose
+            <strong className="font-medium text-foreground">Drag and drop</strong> {'a ' + noun}{' '}
+            here, or click to choose
           </span>
         </span>
       )}
     </div>
   );
+}
+const videoTypes = ['video/mp4', 'video/webm'];
+const maxVideoBytes = 100 * 1024 * 1024;
+async function uploadVideo(file: File) {
+  if (file.size > maxVideoBytes) throw new Error('Video is too large. Maximum 100 MB.');
+  const response = await fetch('/api/admin/videos', {
+    method: 'POST',
+    headers: { 'Content-Type': file.type },
+    body: file,
+  });
+  const result = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(result.error || 'Upload failed');
+  return result.id as string;
 }
 async function uploadFile(file: File, kind: 'image' | 'cv') {
   const max = 5 * 1024 * 1024;
@@ -734,6 +755,40 @@ export function AdminEditor({
               src={'/api/assets/' + value + '?preview=1'}
               alt={'Screenshot ' + (Number(key) + 1)}
             />
+          </div>
+        );
+      if (key === 'previewVideo')
+        return (
+          <div className={admin.field} key={id}>
+            <Label htmlFor={id}>Home page preview video · MP4 or WebM, up to 100 MB</Label>
+            <ImageDropzone
+              id={id}
+              value={value}
+              busy={busy}
+              accept={videoTypes}
+              noun="video"
+              preview={
+                <video
+                  className="max-h-[260px] w-full"
+                  src={'/api/assets/' + value + '?preview=1'}
+                  controls
+                  muted
+                  preload="metadata"
+                  onClick={(e) => e.stopPropagation()}
+                />
+              }
+              onFile={(file) =>
+                task(async () => {
+                  update(path, await uploadVideo(file));
+                  setMessage('Video uploaded. Save the draft to keep it.');
+                })
+              }
+              onRemove={() => update(path, '')}
+            />
+            <small>
+              Plays muted and looped on the home page card only. Keep it short (10–20 s) and a few
+              MB so the page stays fast.
+            </small>
           </div>
         );
       if (key === 'image')
