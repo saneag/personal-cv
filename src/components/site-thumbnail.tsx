@@ -3,6 +3,7 @@ import type { Project, Locale } from '@/lib/schema';
 import { labels } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { PreviewVideo } from './preview-video';
+import { ImageLightbox } from './image-lightbox';
 
 const tones = ['sky', 'violet', 'sand', 'mint', 'rose', 'slate'] as const;
 
@@ -93,15 +94,33 @@ export function SiteThumbnail({
             )}
           </>
         ) : project.image ? (
-          <Image
-            src={'/api/assets/' + project.image + (preview ? '?preview=1' : '')}
-            alt={project.name + ' — ' + t.screenshot}
-            fill
-            sizes="(max-width: 800px) 100vw, 640px"
-            priority={priority}
-            unoptimized={preview}
-            className="object-cover object-top"
-          />
+          variant === 'case' ? (
+            <ImageLightbox
+              src={'/api/assets/' + project.image + (preview ? '?preview=1' : '')}
+              alt={project.name + ' — ' + t.screenshot}
+              className="absolute inset-0"
+            >
+              <Image
+                src={'/api/assets/' + project.image + (preview ? '?preview=1' : '')}
+                alt={project.name + ' — ' + t.screenshot}
+                fill
+                sizes="(max-width: 800px) 100vw, 640px"
+                priority={priority}
+                unoptimized={preview}
+                className="object-cover object-top"
+              />
+            </ImageLightbox>
+          ) : (
+            <Image
+              src={'/api/assets/' + project.image + (preview ? '?preview=1' : '')}
+              alt={project.name + ' — ' + t.screenshot}
+              fill
+              sizes="(max-width: 800px) 100vw, 640px"
+              priority={priority}
+              unoptimized={preview}
+              className="object-cover object-top"
+            />
+          )
         ) : (
           <div
             className="absolute inset-0 flex flex-col items-center justify-center gap-2.5 p-6 text-center text-(--tone-ink)"

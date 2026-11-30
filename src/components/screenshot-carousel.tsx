@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { labels } from '@/lib/i18n';
 import type { Locale } from '@/lib/schema';
+import { ImageLightbox } from './image-lightbox';
 
 export function ScreenshotCarousel({
   images,
@@ -145,13 +146,19 @@ export function ScreenshotCarousel({
             className="m-0 shrink-0 snap-center overflow-hidden rounded-[24px] first:ml-auto last:mr-auto"
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
+            <ImageLightbox
               src={'/api/assets/' + id + (preview ? '?preview=1' : '')}
               alt={`${name} — ${t.screenshot} ${i + 1}`}
-              loading={lazy ? 'lazy' : 'eager'}
-              draggable={false}
-              className="block h-[min(70svh,520px)] w-auto max-w-[85vw] object-contain"
-            />
+              className="block"
+            >
+              <img
+                src={'/api/assets/' + id + (preview ? '?preview=1' : '')}
+                alt={`${name} — ${t.screenshot} ${i + 1}`}
+                loading={lazy ? 'lazy' : 'eager'}
+                draggable={false}
+                className="block h-[min(70svh,520px)] w-auto max-w-[85vw] object-contain"
+              />
+            </ImageLightbox>
           </figure>
         ))}
       </div>

@@ -48,6 +48,7 @@ import { languageLevels, matchLevel } from '@/lib/language-levels';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
 import { MonthPicker } from './month-picker';
 import { ThemeToggle } from './theme-toggle';
+import { ImageLightbox } from './image-lightbox';
 import { admin, setupNote, wordmark } from '@/lib/styles';
 import { cn } from '@/lib/utils';
 type Path = (string | number)[];
@@ -189,11 +190,17 @@ function ImageDropzone({
       {value ? (
         <>
           {preview ?? (
-            <img
-              className="max-h-[260px] w-full object-contain"
+            <ImageLightbox
               src={'/api/assets/' + value + '?preview=1'}
               alt="Draft screenshot"
-            />
+              className="block w-full"
+            >
+              <img
+                className="max-h-[260px] w-full object-contain"
+                src={'/api/assets/' + value + '?preview=1'}
+                alt="Draft screenshot"
+              />
+            </ImageLightbox>
           )}
           <Button
             aria-label={'Remove ' + noun}
@@ -754,16 +761,17 @@ export function AdminEditor({
       );
     }
     if (typeof value === 'string') {
-      if (isGallery(path[path.length - 2]))
+      if (isGallery(path[path.length - 2])) {
+        const src = '/api/assets/' + value + '?preview=1';
+        const alt = 'Screenshot ' + (Number(key) + 1);
         return (
           <div className={admin.field} key={id}>
-            <img
-              className={admin.thumbnail}
-              src={'/api/assets/' + value + '?preview=1'}
-              alt={'Screenshot ' + (Number(key) + 1)}
-            />
+            <ImageLightbox src={src} alt={alt} className="block">
+              <img className={admin.thumbnail} src={src} alt={alt} />
+            </ImageLightbox>
           </div>
         );
+      }
       if (key === 'previewVideo' || key === 'previewVideoLight')
         return (
           <div className={admin.field} key={id}>
