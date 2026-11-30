@@ -28,7 +28,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
       >
         <SelectValue>{locale.toUpperCase()}</SelectValue>
       </SelectTrigger>
-      <SelectContent position="popper" align="end" className="border-0">
+      <SelectContent position="popper" align="end">
         {locales.map((l) => (
           <SelectItem key={l} value={l} lang={l}>
             {names[l]}
