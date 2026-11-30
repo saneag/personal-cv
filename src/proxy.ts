@@ -6,7 +6,9 @@ export function proxy(request: NextRequest) {
   const response = NextResponse.next({ request: { headers } });
   if (/^\/(admin|api)(\/|$)/.test(request.nextUrl.pathname)) {
     response.headers.set('X-Robots-Tag', 'noindex, nofollow');
-    response.headers.set('Cache-Control', 'no-store, private');
+    // Asset responses set their own Cache-Control (private for previews, long-lived for public media).
+    if (!request.nextUrl.pathname.startsWith('/api/assets/'))
+      response.headers.set('Cache-Control', 'no-store, private');
   }
   return response;
 }
