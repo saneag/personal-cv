@@ -21,7 +21,7 @@ services:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1777
       - /app/.next/cache:rw,noexec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=0700
     ports:
-      - "127.0.0.1:${WEB_PORT:-5008}:3000"
+      - "127.0.0.1:${WEB_PORT:-5009}:3000"
     logging:
       driver: json-file
       options:

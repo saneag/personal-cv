@@ -32,20 +32,18 @@ def main():
     run(git+['reset','--hard','origin/main'])
     if not ENV.exists(): raise RuntimeError('Create private .env.production first; see DEPLOYMENT.md')
     settings=dict(line.split('=',1) for line in ENV.read_text().splitlines() if '=' in line and not line.startswith('#'))
-    port=int(settings.get('WEB_PORT','5008'))
-    previous_port=port
-    # Preserve our existing port, otherwise check sockets AND Docker reservations.
+    port=int(os.environ.get('WEB_PORT','5009'))
+    # Fixed port: when not already ours, check sockets AND Docker reservations.
     existing=output(compose+['ps','-q','web'])
     if not existing:
         ids=output(['docker','ps','-q']).split()
         containers=json.loads(output(['docker','inspect',*ids])) if ids else []
         reserved={int(b['HostPort']) for c in containers for bindings in (c.get('NetworkSettings',{}).get('Ports') or {}).values() for b in (bindings or [])}
-        while True:
-            with socket.socket() as sock:
-                try:
-                    if port in reserved: raise OSError()
-                    sock.bind(('127.0.0.1',port)); break
-                except OSError: port+=1
+        with socket.socket() as sock:
+            try:
+                if port in reserved: raise OSError()
+                sock.bind(('127.0.0.1',port))
+            except OSError: raise RuntimeError(f'Required port {port} is busy or reserved by Docker; refusing to use another port.')
     settings['WEB_PORT']=str(port)
     url=PUBLIC_URL
     # Temporary quick tunnel, replaced by the named tunnel:
