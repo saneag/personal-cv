@@ -1,16 +1,18 @@
 import type { Metadata } from 'next';
 
 import { LocalTime } from '@/components/local-time';
+import { getVersion } from '@/lib/version';
 
 export const metadata: Metadata = {
   title: 'Version',
   robots: { index: false, follow: false },
 };
 
+const version = getVersion();
 const rows: [string, React.ReactNode][] = [
-  ['Commit', process.env.APP_COMMIT || 'unknown'],
-  ['Built', <LocalTime key="built" value={process.env.APP_BUILT_AT} />],
-  ['Environment', process.env.NODE_ENV],
+  ['Commit', version.commit],
+  ['Built', <LocalTime key="built" value={version.builtAt ?? undefined} />],
+  ['Environment', version.environment],
 ];
 
 export default function VersionPage() {
