@@ -2,7 +2,7 @@
 
 Run `~/bin/start-personal-cv` on Ubuntu to pull the current branch, build and test the image, initialize the schema/content without overwriting edits, start the app, check its page and print its public URL. Run the same command after pushing changes. `status`, `logs`, `restart`, and `stop` are also supported.
 
-The wrapper calls `scripts/start-personal-cv.sh` in the checkout. Tracked local changes and failed pulls/builds stop deployment. A lock prevents concurrent launches. Only this application's container and tunnel are managed.
+The wrapper calls `scripts/start-personal-cv.py` in the checkout. Tracked local changes and failed pulls/builds stop deployment. A lock prevents concurrent launches. Only this application's container and tunnel are managed.
 
 ## Configuration
 
