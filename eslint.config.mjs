@@ -11,11 +11,6 @@ export default defineConfig([
       '@next/next/no-html-link-for-pages': 'off',
       '@next/next/no-img-element': 'off',
       '@next/next/no-location-assign-relative-destination': 'off',
-      // React Compiler-oriented rules: reported for review, not blocking.
-      'react-hooks/set-state-in-effect': 'warn',
-      'react-hooks/refs': 'warn',
-      'react-hooks/purity': 'warn',
-      'react-hooks/error-boundaries': 'warn',
       'import/no-anonymous-default-export': 'off',
     },
   },
