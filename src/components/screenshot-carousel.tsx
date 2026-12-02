@@ -48,7 +48,7 @@ export function ScreenshotCarousel({
       end: el.scrollLeft + el.clientWidth >= el.scrollWidth - 4,
       index: active(),
     });
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
     const imgs = lazy ? [] : Array.from(track.current?.querySelectorAll('img') ?? []);
@@ -145,7 +145,6 @@ export function ScreenshotCarousel({
             aria-label={`${i + 1} / ${images.length}`}
             className="m-0 shrink-0 snap-center overflow-hidden rounded-[24px] first:ml-auto last:mr-auto"
           >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
             <ImageLightbox
               src={'/api/assets/' + id + (preview ? '?preview=1' : '')}
               alt={`${name} — ${t.screenshot} ${i + 1}`}

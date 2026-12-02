@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { cn } from 'cn';
+import { cn } from '@/lib/utils';
 import { Dialog as DialogPrimitive } from 'radix-ui';
 import { X } from 'lucide-react';
 
@@ -40,7 +40,6 @@ export function ImageLightbox({
           onClick={(e) => e.stopPropagation()}
         >
           <DialogPrimitive.Title className="sr-only">{alt}</DialogPrimitive.Title>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
             alt={alt}
