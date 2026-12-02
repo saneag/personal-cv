@@ -34,10 +34,11 @@ export async function migrate() {
     CREATE TABLE IF NOT EXISTS download_grants (id text PRIMARY KEY, expires_at timestamptz NOT NULL);
   `);
 }
+// Uploads live outside the project, so file tracing must not follow these paths.
 const directory = () => process.env.UPLOAD_DIR || '.private/uploads';
 const assetPath = (id: string) => {
   if (!/^[a-f0-9]{24}$/.test(id)) throw new Error('Invalid asset ID');
-  return join(directory(), id);
+  return join(/*turbopackIgnore: true*/ directory(), id);
 };
 export async function storeAsset(bytes: Buffer, kind: string, contentType: string) {
   const id = randomBytes(12).toString('hex');
@@ -70,7 +71,7 @@ export async function readAsset(id: string, kind: string) {
     await getDb()
   ).query('SELECT * FROM assets WHERE id=$1 AND kind=$2', [id, kind]);
   if (!rows[0]) return null;
-  return { ...rows[0], bytes: await readFile(path) };
+  return { ...rows[0], bytes: await readFile(/*turbopackIgnore: true*/ path) };
 }
 // Streams large uploads straight to disk so they never sit in memory or Postgres.
 export async function storeAssetStream(
@@ -131,5 +132,8 @@ export async function assetInfo(id: string, kind: string) {
 }
 // Large sequential reads keep an HDD from seeking on every small chunk.
 export function openAsset(id: string, range?: { start: number; end: number }) {
-  return createReadStream(assetPath(id), { ...range, highWaterMark: 1024 * 1024 });
+  return createReadStream(/*turbopackIgnore: true*/ assetPath(id), {
+    ...range,
+    highWaterMark: 1024 * 1024,
+  });
 }
