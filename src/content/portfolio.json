@@ -277,7 +277,7 @@
         "shadcn/ui"
       ],
       "repositories": ["https://github.com/saneag/ComercialReview"],
-      "demo": "https://commercial-review.vercel.app/businesses",
+      "demo": "https://intercon.sanea.dev/",
       "video": "https://youtu.be/jxJAWUaIUgM",
       "image": "",
       "featured": true,
