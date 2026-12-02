@@ -4,36 +4,9 @@ import { Check, Copy, Download, Phone, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { labels } from '@/lib/i18n';
 import type { Locale } from '@/lib/schema';
-interface Turnstile {
-  render: (container: HTMLElement, options: Record<string, unknown>) => string;
-  remove: (id: string) => void;
-}
-declare global {
-  interface Window {
-    turnstile?: Turnstile;
-  }
-}
-let scriptPromise: Promise<void> | undefined;
+import { loadTurnstile } from '@/lib/turnstile';
 const contactButton =
   'h-10 rounded-full border-0 bg-white/10 px-[18px] text-[14px] font-normal text-night-text shadow-none hover:bg-white/18 hover:text-white dark:bg-white/10 dark:hover:bg-white/18';
-function loadTurnstile() {
-  return (scriptPromise ||= new Promise((resolve, reject) => {
-    if (window.turnstile) {
-      resolve();
-      return;
-    }
-    const s = document.createElement('script');
-    s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
-    s.async = true;
-    s.onload = () => resolve();
-    s.onerror = () => {
-      scriptPromise = undefined;
-      s.remove();
-      reject(new Error('Unavailable'));
-    };
-    document.head.appendChild(s);
-  }));
-}
 export function ContactActions({
   locale,
   email,
