@@ -1,20 +1,22 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
+
+const subscribe = () => () => {};
+
+function format(value?: string) {
+  const date = value ? new Date(value) : null;
+  return date && !Number.isNaN(date.getTime())
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(date)
+    : 'unknown';
+}
 
 export function LocalTime({ value }: { value?: string }) {
-  const [text, setText] = useState<string | null>(null);
+  const text = useSyncExternalStore(
+    subscribe,
+    () => format(value),
+    () => null,
+  );
 
-  useEffect(() => {
-    const date = value ? new Date(value) : null;
-    setText(
-      date && !Number.isNaN(date.getTime())
-        ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(
-            date,
-          )
-        : 'unknown',
-    );
-  }, [value]);
-
-  return <span suppressHydrationWarning>{text ?? '\u00a0'}</span>;
+  return <span suppressHydrationWarning>{text ?? ' '}</span>;
 }

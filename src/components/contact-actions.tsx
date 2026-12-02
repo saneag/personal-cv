@@ -46,7 +46,9 @@ export function ContactActions({
   const t = labels[locale];
   const [copied, setCopied] = useState(false);
   const [action, setAction] = useState<'phone' | 'cv' | null>(null);
-  const [message, setMessage] = useState('');
+  const [errorMessage, setMessage] = useState('');
+  const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+  const message = errorMessage || (action && !siteKey ? t.unavailable : '');
   const [phone, setPhone] = useState('');
   const [busy, setBusy] = useState(false);
   const widget = useRef<HTMLDivElement>(null);
@@ -57,11 +59,8 @@ export function ContactActions({
     dialog.current?.showModal();
     let id: string | undefined;
     let cancelled = false;
-    const key = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-    if (!key) {
-      setMessage(t.unavailable);
-      return;
-    }
+    const key = siteKey;
+    if (!key) return;
     loadTurnstile()
       .then(() => {
         if (cancelled || !widget.current || !window.turnstile) return;
@@ -115,7 +114,7 @@ export function ContactActions({
       cancelled = true;
       if (id) window.turnstile?.remove(id);
     };
-  }, [action, t]);
+  }, [action, t, siteKey]);
   function open(kind: 'phone' | 'cv') {
     opener.current = document.activeElement as HTMLElement;
     setBusy(false);

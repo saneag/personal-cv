@@ -21,19 +21,10 @@ export default async function AdminPage({
         </p>
       </div>
     );
+  let loaded;
   try {
-    const { data, published, revision } = await getDraft();
-    const contact = await privateContact();
-    return (
-      <AdminEditor
-        initial={data}
-        initialPublished={published}
-        initialRevision={revision}
-        initialPhone={contact?.phone || ''}
-        initialSection={section || 'profile'}
-        hasCv={Boolean(contact?.cvAssetId)}
-      />
-    );
+    const [draft, contact] = [await getDraft(), await privateContact()];
+    loaded = { ...draft, contact };
   } catch {
     return (
       <div className={errorPage}>
@@ -42,4 +33,15 @@ export default async function AdminPage({
       </div>
     );
   }
+  const { data, published, revision, contact } = loaded;
+  return (
+    <AdminEditor
+      initial={data}
+      initialPublished={published}
+      initialRevision={revision}
+      initialPhone={contact?.phone || ''}
+      initialSection={section || 'profile'}
+      hasCv={Boolean(contact?.cvAssetId)}
+    />
+  );
 }
