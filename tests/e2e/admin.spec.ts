@@ -77,7 +77,8 @@ test('owner draft workflow, preview isolation, and publication validation', asyn
   await expect(
     page.getByRole('heading', { name: 'Projects', exact: true, level: 1 }),
   ).toBeVisible();
-  await expect(page.getByText('Screenshot · JPEG, PNG, WebP, up to 2 MB').first()).toBeVisible();
+  await page.locator('[data-slot=accordion-trigger]').first().click();
+  await expect(page.getByText('Screenshot · JPEG, PNG, WebP, up to 5 MB').first()).toBeVisible();
   const uploadId = randomUUID();
   const bytes = await sharp({ create: { width: 4, height: 4, channels: 3, background: '#f8f8f3' } })
     .png()
