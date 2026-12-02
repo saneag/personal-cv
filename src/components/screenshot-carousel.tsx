@@ -162,7 +162,7 @@ export function ScreenshotCarousel({
         ))}
       </div>
       <div
-        className={`mt-5 flex justify-center gap-2 transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
+        className={`mt-3 flex justify-center transition-opacity duration-500 ${ready ? 'opacity-100' : 'opacity-0'}`}
       >
         {images.map((id, i) => (
           <button
@@ -171,8 +171,12 @@ export function ScreenshotCarousel({
             aria-label={`${i + 1} / ${images.length}`}
             aria-current={edges.index === i}
             onClick={() => goTo(i)}
-            className={`size-2 rounded-full transition-colors ${edges.index === i ? 'bg-foreground' : 'bg-foreground/25 hover:bg-foreground/50'}`}
-          />
+            className="group grid size-6 place-items-center"
+          >
+            <span
+              className={`size-2 rounded-full transition-colors ${edges.index === i ? 'bg-foreground' : 'bg-foreground/25 group-hover:bg-foreground/50'}`}
+            />
+          </button>
         ))}
       </div>
     </section>

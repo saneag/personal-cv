@@ -20,7 +20,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
           <HomeLink
             href={'/' + locale}
             className="justify-self-start text-[24px] leading-none font-bold tracking-[-2px] text-white"
-            aria-label="Alexandr Garstea home"
+            aria-label="ag. Alexandr Garstea home"
           >
             ag<span>.</span>
           </HomeLink>
