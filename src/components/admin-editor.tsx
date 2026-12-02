@@ -50,234 +50,26 @@ import { Textarea } from './ui/textarea';
 import { Label } from './ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { languageLevels, matchLevel } from '@/lib/language-levels';
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from './ui/tooltip';
+import { TooltipProvider } from './ui/tooltip';
 import { MonthPicker } from './month-picker';
 import { ThemeToggle } from './theme-toggle';
 import { ImageLightbox } from './image-lightbox';
 import { admin, setupNote, wordmark } from '@/lib/styles';
 import { cn } from '@/lib/utils';
-type Path = (string | number)[];
-interface Confirmation {
-  title: string;
-  description: string;
-  action: string;
-  run: () => unknown;
-  alternative?: { label: string; run: () => void };
-}
-function Hint({ text, children }: { text?: string; children: React.ReactNode }) {
-  if (!text) return children;
-  return (
-    <Tooltip>
-      <TooltipTrigger asChild>
-        <span className="inline-flex" tabIndex={0}>
-          {children}
-        </span>
-      </TooltipTrigger>
-      <TooltipContent>{text}</TooltipContent>
-    </Tooltip>
-  );
-}
-const titles: Record<string, string> = {
-  profile: 'Introduction',
-  projects: 'Projects',
-  experience: 'Experience',
-  skills: 'Skills',
-  education: 'Education',
-  languages: 'Languages',
-  certifications: 'Certifications',
-  contact: 'Public contact',
-  private: 'Private contact & CV',
-};
-const accordionKeys = ['projects', 'languages', 'skills', 'experience', 'certifications'];
-const human = (s: string) => s.replace(/([A-Z])/g, ' $1').replace(/^./, (s) => s.toUpperCase());
-const isGallery = (key: unknown) => key === 'gallery' || key === 'galleryLight';
-const themedLabels: Record<string, string> = {
-  gallery: 'Gallery · dark theme (also the default)',
-  galleryLight: 'Gallery · light theme (optional)',
-  previewVideo: 'Home page preview video · dark theme (also the default)',
-  previewVideoLight: 'Home page preview video · light theme (optional)',
-};
-function entrySubtitle(item: unknown) {
-  const { role, issuer } = item as { role?: { en?: unknown }; issuer?: unknown };
-  if (typeof role?.en === 'string') return role.en;
-  return typeof issuer === 'string' ? issuer : '';
-}
-function entryTitle(item: unknown, index: number) {
-  const entry = item as { name?: unknown; company?: unknown; title?: unknown };
-  for (const value of [entry.name, entry.company, entry.title]) {
-    if (typeof value === 'string' && value) return value;
-    if (
-      value &&
-      typeof value === 'object' &&
-      'en' in value &&
-      typeof value.en === 'string' &&
-      value.en
-    )
-      return value.en;
-  }
-  return 'Entry ' + (index + 1);
-}
-function blank(value: unknown): unknown {
-  if (typeof value === 'string') return '';
-  if (typeof value === 'boolean') return true;
-  if (Array.isArray(value)) return [];
-  if (value && typeof value === 'object')
-    return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, blank(v)]));
-  return value;
-}
-const imageTypes = ['image/jpeg', 'image/png', 'image/webp'];
-function ImageDropzone({
-  id,
-  value,
-  busy,
-  onFile,
-  onRemove,
-  accept = imageTypes,
-  noun = 'screenshot',
-  preview,
-}: {
-  id: string;
-  value: string;
-  busy: boolean;
-  onFile: (file: File) => void;
-  onRemove: () => void;
-  accept?: string[];
-  noun?: string;
-  preview?: React.ReactNode;
-}) {
-  const input = useRef<HTMLInputElement>(null);
-  const [dragging, setDragging] = useState(false);
-  function pick(file: File | undefined) {
-    if (file && !busy && accept.includes(file.type)) onFile(file);
-  }
-  return (
-    <div
-      role="button"
-      tabIndex={busy ? -1 : 0}
-      aria-label={(value ? 'Replace ' : 'Upload ') + noun}
-      aria-disabled={busy}
-      className={cn(
-        'relative flex min-h-[160px] cursor-pointer items-center justify-center overflow-hidden rounded-lg border border-dashed border-foreground/20 text-center text-[13px] text-muted-foreground transition-colors hover:border-foreground/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none',
-        dragging && 'border-solid border-primary bg-primary/10',
-        busy && 'pointer-events-none opacity-60',
-      )}
-      onClick={() => input.current?.click()}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          input.current?.click();
-        }
-      }}
-      onDragOver={(e) => {
-        e.preventDefault();
-        setDragging(true);
-      }}
-      onDragLeave={() => setDragging(false)}
-      onDrop={(e) => {
-        e.preventDefault();
-        setDragging(false);
-        pick(e.dataTransfer.files[0]);
-      }}
-    >
-      <input
-        ref={input}
-        id={id}
-        type="file"
-        hidden
-        accept={accept.join(',')}
-        onClick={(e) => e.stopPropagation()}
-        onChange={(e) => {
-          const file = e.target.files?.[0];
-          e.target.value = '';
-          pick(file);
-        }}
-      />
-      {value ? (
-        <>
-          {preview ?? (
-            <ImageLightbox
-              src={'/api/assets/' + value + '?preview=1'}
-              alt="Draft screenshot"
-              className="block w-full"
-            >
-              <img
-                className="max-h-[260px] w-full object-contain"
-                src={'/api/assets/' + value + '?preview=1'}
-                alt="Draft screenshot"
-              />
-            </ImageLightbox>
-          )}
-          <Button
-            aria-label={'Remove ' + noun}
-            variant="secondary"
-            size="icon"
-            className="absolute top-2 right-2 size-8"
-            onClick={(e) => {
-              e.stopPropagation();
-              onRemove();
-            }}
-          >
-            <Trash2 size={14} />
-          </Button>
-        </>
-      ) : (
-        <span className="flex flex-col items-center gap-2 p-6">
-          <Upload size={20} />
-          <span>
-            <strong className="font-medium text-foreground">Drag and drop</strong> {'a ' + noun}{' '}
-            here, or click to choose
-          </span>
-        </span>
-      )}
-    </div>
-  );
-}
-const videoTypes = ['video/mp4', 'video/webm'];
-const maxVideoBytes = 100 * 1024 * 1024;
-async function uploadVideo(file: File) {
-  if (file.size > maxVideoBytes) throw new Error('Video is too large. Maximum 100 MB.');
-  const response = await fetch('/api/admin/videos', {
-    method: 'POST',
-    headers: { 'Content-Type': file.type },
-    body: file,
-  });
-  const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error || 'Upload failed');
-  return result.id as string;
-}
-function formatSize(bytes: number) {
-  return bytes < 1024 * 1024
-    ? Math.max(1, Math.round(bytes / 1024)) + ' KB'
-    : (bytes / (1024 * 1024)).toFixed(1) + ' MB';
-}
-async function uploadFile(file: File, kind: 'image' | 'cv') {
-  const max = 5 * 1024 * 1024;
-  if (file.size > max) throw new Error('File is too large. Maximum 5 MB.');
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const uploadId = crypto.randomUUID();
-  const chunkSize = 512 * 1024;
-  const parts = Math.ceil(bytes.length / chunkSize);
-  for (let part = 0; part < parts; part++) {
-    const chunk = bytes.subarray(part * chunkSize, (part + 1) * chunkSize);
-    let binary = '';
-    for (let i = 0; i < chunk.length; i += 32768)
-      binary += String.fromCharCode(...chunk.subarray(i, i + 32768));
-    const response = await fetch('/api/admin/upload-parts', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ uploadId, index: part, data: btoa(binary) }),
-    });
-    if (!response.ok) throw new Error('Upload interrupted. Please try again.');
-  }
-  const response = await fetch('/api/admin/assets', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ kind, uploadId, parts }),
-  });
-  const result = await response.json();
-  if (!response.ok) throw new Error(result.error || 'Upload failed');
-  return result.id as string;
-}
+import { Hint, ImageDropzone } from './admin-fields';
+import {
+  accordionKeys,
+  blank,
+  entrySubtitle,
+  entryTitle,
+  human,
+  isGallery,
+  themedLabels,
+  titles,
+  type Confirmation,
+  type Path,
+} from '@/lib/admin-helpers';
+import { formatSize, uploadFile, uploadVideo, videoTypes } from '@/lib/admin-uploads';
 export function AdminEditor({
   initial,
   initialPublished,
