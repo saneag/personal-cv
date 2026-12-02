@@ -27,6 +27,9 @@ Object.assign(process.env, {
   ADMIN_GITHUB_ID: '69859268',
 });
 let child: ReturnType<typeof spawn> | undefined;
+// The server shares .next/cache with local servers, so drop cached content before and after.
+const fetchCache = join('.next', 'cache', 'fetch-cache');
+await rm(fetchCache, { recursive: true, force: true });
 try {
   await migrate();
   await (
@@ -107,6 +110,7 @@ try {
       child!.once('exit', () => resolve());
       setTimeout(resolve, 3000);
     });
+  await rm(fetchCache, { recursive: true, force: true });
   await (await getDb()).end();
   await admin.query(`DROP SCHEMA ${schema} CASCADE`);
   await admin.end();
