@@ -1,8 +1,13 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
+const mainNav = (page: Page) => page.getByRole('navigation', { name: 'Main navigation' });
+async function switchLanguage(page: Page, name: string) {
+  await page.getByRole('combobox', { name: 'Language' }).click();
+  await page.getByRole('option', { name, exact: true }).click();
+}
 test('scroll reveals remain in progress halfway into the viewport', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.goto('/en');
-  const card = page.locator('.tile-skills');
+  const card = page.getByTestId('tile-skills');
   const entry = await card.evaluate((element) => ({
     top: element.parentElement!.getBoundingClientRect().top + scrollY,
     height: Math.min(element.clientHeight, innerHeight),
@@ -26,7 +31,7 @@ test('homepage goes directly from projects to contact without an about section',
   for (const locale of ['en', 'ro', 'ru']) {
     await page.goto('/' + locale);
     await expect(page.locator('#about')).toHaveCount(0);
-    await expect(page.locator('.main-nav a[href$="#about"]')).toHaveCount(0);
+    await expect(mainNav(page).locator('a[href$="#about"]')).toHaveCount(0);
     await expect(page.locator('#projects + #contact')).toHaveCount(1);
   }
 });
@@ -34,15 +39,14 @@ test('theme controls fit alongside navigation on narrow screens', async ({ page 
   await page.setViewportSize({ width: 320, height: 844 });
   for (const locale of ['en', 'ro', 'ru']) {
     await page.goto('/' + locale);
-    await expect(page.locator('.theme-toggle')).toBeVisible();
-    const layout = await page.evaluate(() => {
-      const nav = document.querySelector('.main-nav')!.getBoundingClientRect();
-      const controls = document.querySelector('.header-controls')!.getBoundingClientRect();
-      return {
-        right: controls.right,
-        overlap: nav.right > controls.left,
-      };
-    });
+    const toggle = page.getByRole('banner').getByRole('button');
+    await expect(toggle).toBeVisible();
+    const nav = await mainNav(page).boundingBox();
+    const controls = await toggle.locator('..').boundingBox();
+    const layout = {
+      right: controls!.x + controls!.width,
+      overlap: nav!.x + nav!.width > controls!.x,
+    };
     expect(layout.right).toBeLessThanOrEqual(320);
     expect(layout.overlap).toBe(false);
   }
@@ -52,14 +56,14 @@ test('theme follows system changes until the visitor chooses a theme', async ({ 
   await page.goto('/en');
   await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
   const darkColors = await page
-    .locator('.hero, .tile-lang')
+    .locator('main > section:first-of-type, [data-testid=tile-lang]')
     .evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element).backgroundColor),
     );
   await page.emulateMedia({ colorScheme: 'light' });
   await expect(page.getByRole('button', { name: 'Switch to dark theme' })).toBeVisible();
   const lightColors = await page
-    .locator('.hero, .tile-lang')
+    .locator('main > section:first-of-type, [data-testid=tile-lang]')
     .evaluateAll((elements) =>
       elements.map((element) => getComputedStyle(element).backgroundColor),
     );
@@ -78,7 +82,7 @@ test('theme choice persists across reloads, project pages, and languages', async
   await expect(page.getByRole('button', { name: 'Switch to light theme' })).toBeVisible();
   await page.goto('/en/projects/belot');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
-  await page.getByRole('link', { name: 'Română', exact: true }).click();
+  await switchLanguage(page, 'Română');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await page.getByRole('button', { name: 'Activează tema deschisă' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
@@ -89,21 +93,24 @@ test('theme choice persists across reloads, project pages, and languages', async
 });
 test('education and certifications sit below languages in the same card', async ({ page }) => {
   await page.goto('/en');
-  const card = page.locator('.tile-lang');
+  const card = page.getByTestId('tile-lang');
   await card.scrollIntoViewIfNeeded();
   await expect(card.getByText('Technical University of Moldova', { exact: true })).toBeVisible();
   await expect(card.getByText('Advanced React', { exact: true })).toBeVisible();
-  await expect(card.locator('.eyebrow')).toHaveText(['Languages', 'Education', 'Certifications']);
-  const positions = await card
-    .locator('.eyebrow')
-    .evaluateAll((elements) => elements.map((element) => element.getBoundingClientRect().top));
+  const headings = ['Languages', 'Education', 'Certifications'];
+  const positions: number[] = [];
+  for (const heading of headings) {
+    const box = await card.getByText(heading, { exact: true }).boundingBox();
+    expect(box, heading).not.toBeNull();
+    positions.push(box!.y);
+  }
   expect(positions[1]).toBeGreaterThan(positions[0]);
   expect(positions[2]).toBeGreaterThan(positions[1]);
 });
 test('selected hero headline remains readable', async ({ page }) => {
   for (const locale of ['en', 'ro', 'ru']) {
     await page.goto('/' + locale);
-    const heading = page.locator('.hero h1');
+    const heading = page.locator('main h1');
     await expect(heading).toBeVisible();
     const colors = await heading.evaluate((element) => {
       const range = document.createRange();
@@ -130,7 +137,7 @@ test('localized recruiter experience and project navigation', async ({ page }) =
   }
   await page.goto('/en/projects/belot');
   await expect(page.locator('h1')).toHaveText('Belot');
-  await page.getByRole('link', { name: 'Română', exact: true }).click();
+  await switchLanguage(page, 'Română');
   await expect(page).toHaveURL(/\/ro\/projects\/belot/);
   await expect(page.locator('h1')).toHaveText('Belot');
 });

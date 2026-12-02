@@ -100,7 +100,7 @@ export function PortfolioPage({
               <h2 className={sectionTitle}>{t.skillsExperience}</h2>
             </header>
             <div className="grid grid-cols-12 gap-5">
-              <div className={cn(tile, 'col-span-12')}>
+              <div data-testid="tile-skills" className={cn(tile, 'col-span-12')}>
                 <div className={cn(eyebrow, 'mb-5')}>{t.skills}</div>
                 <div className="grid grid-cols-4 gap-8 max-[900px]:grid-cols-2 max-[600px]:grid-cols-1 max-[600px]:gap-6">
                   {data.skills.map((group, i) => (
@@ -146,7 +146,10 @@ export function PortfolioPage({
                   ))}
                 </ol>
               </div>
-              <div className={cn(tile, 'col-span-5 max-[900px]:col-span-12')}>
+              <div
+                data-testid="tile-lang"
+                className={cn(tile, 'col-span-5 max-[900px]:col-span-12')}
+              >
                 {data.languages.length > 0 && (
                   <>
                     <div className={cn(eyebrow, 'mb-5')}>{t.languages}</div>
