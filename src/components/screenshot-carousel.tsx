@@ -71,6 +71,7 @@ export function ScreenshotCarousel({
   }, [measure, images.length]);
 
   const drag = useRef<{ x: number; left: number } | null>(null);
+  const moved = useRef(false);
 
   const goTo = (i: number) => {
     const slide = track.current?.children[i] as HTMLElement | undefined;
@@ -116,11 +117,13 @@ export function ScreenshotCarousel({
         onPointerDown={(e) => {
           if (e.pointerType !== 'mouse') return;
           drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft };
+          moved.current = false;
           setDragging(true);
         }}
         onPointerMove={(e) => {
-          if (drag.current)
-            e.currentTarget.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+          if (!drag.current) return;
+          if (Math.abs(e.clientX - drag.current.x) > 5) moved.current = true;
+          e.currentTarget.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
         }}
         onPointerUp={() => {
           drag.current = null;
@@ -129,6 +132,12 @@ export function ScreenshotCarousel({
         onPointerLeave={() => {
           drag.current = null;
           setDragging(false);
+        }}
+        onClickCapture={(e) => {
+          if (!moved.current) return;
+          moved.current = false;
+          e.preventDefault();
+          e.stopPropagation();
         }}
         onKeyDown={(e) => {
           if (e.key === 'ArrowRight') step(1);
