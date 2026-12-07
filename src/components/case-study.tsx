@@ -174,14 +174,22 @@ export function CaseStudy({
           </div>
         </div>
         <div className="mt-[72px] flex justify-between gap-4 border-t border-divider pt-7">
-          <Link className={textLink} href={prefix + '/' + locale + '#projects'}>
-            <ArrowLeft size={15} />
+          <Link
+            className={textLink + ' shrink-0 whitespace-nowrap'}
+            href={prefix + '/' + locale + '#projects'}
+          >
+            <ArrowLeft size={15} className="shrink-0" />
             {t.back}
           </Link>
           {next && next.slug !== project.slug && (
-            <Link className={textLink} href={prefix + '/' + locale + '/projects/' + next.slug}>
-              {t.next}: {next.name}
-              <ArrowUpRight size={15} />
+            <Link
+              className={textLink + ' min-w-0'}
+              href={prefix + '/' + locale + '/projects/' + next.slug}
+              title={next.name}
+            >
+              <span className="shrink-0">{t.next}:</span>
+              <span className="truncate">{next.name}</span>
+              <ArrowUpRight size={15} className="shrink-0" />
             </Link>
           )}
         </div>

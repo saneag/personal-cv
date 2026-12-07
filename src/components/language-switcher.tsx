@@ -24,7 +24,7 @@ export function LanguageSwitcher({ locale }: { locale: Locale }) {
       <SelectTrigger
         size="sm"
         aria-label="Language"
-        className="h-7 gap-1 rounded-full border-0 bg-white/12 px-3 text-[11px] font-medium text-[#d2d2d7] shadow-none hover:bg-white/20 dark:bg-white/12 dark:hover:bg-white/20 [&_svg]:text-[#d2d2d7]"
+        className="h-7 gap-1 rounded-full border-0 bg-white/12 px-3 text-[11px] font-medium text-[#d2d2d7] shadow-none hover:bg-white/20 dark:bg-white/12 dark:hover:bg-white/20 [&_svg]:text-[#f5f5f7]! [&_svg]:opacity-100!"
       >
         <SelectValue>{locale.toUpperCase()}</SelectValue>
       </SelectTrigger>
