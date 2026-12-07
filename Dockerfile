@@ -13,12 +13,12 @@ RUN pnpm typecheck && pnpm test
 ARG GIT_COMMIT=
 ARG BUILT_AT=
 ENV GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
-RUN pnpm build
+RUN --mount=type=cache,target=/app/.next/cache pnpm build
 
 FROM node:24-bookworm-slim
 WORKDIR /app
 ENV NODE_ENV=production
-COPY --from=build --chown=node:node /app/node_modules ./node_modules
+COPY --from=build /app/node_modules ./node_modules
 COPY --from=build --chown=node:node /app/.next ./.next
 COPY --from=build --chown=node:node /app/package.json /app/next.config.ts ./
 USER node

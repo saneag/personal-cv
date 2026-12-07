@@ -238,6 +238,11 @@ def stop_start_deploy(env, ports):
     subprocess.run(['docker', 'image', 'prune', '-f'], check=False)
 
 
+def prune_build_cache():
+    # Only the newest build of each app is ever reused, so keep the cache small.
+    subprocess.run(['docker', 'builder', 'prune', '-f', '--keep-storage', '8GB'], check=False)
+
+
 def deploy():
     if not ENV_FILE.is_file():
         raise RuntimeError(f'Configure {ENV_FILE.name} before starting {NAME}')
@@ -257,6 +262,7 @@ def deploy():
     after_up(env)
     if HEALTH_URL:
         wait_health(HEALTH_URL.format(**ports))
+    prune_build_cache()
     print(f'{NAME}: {PUBLIC_URL}')
 
 

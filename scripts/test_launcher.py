@@ -86,7 +86,7 @@ class DeployTests(unittest.TestCase):
         mocks['restore_previous'].assert_called_once()
 
     def test_running_edge_replaces_services_without_stopping_them(self):
-        mocks = self.deploy(edge_running=True, rolling_deploy=None, wait_health=None)
+        mocks = self.deploy(edge_running=True, rolling_deploy=None, wait_health=None, prune_build_cache=None)
         launcher.deploy()
         mocks['rolling_deploy'].assert_called_once()
         self.assertFalse(self.stopped(mocks))
