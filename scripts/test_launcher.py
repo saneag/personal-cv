@@ -49,7 +49,7 @@ class DeployTests(unittest.TestCase):
         patches = {
             'pull_sources': None, 'prepare_env': None, 'before_stop': None, 'after_up': None,
             'build_environment': {}, 'own_ports': set(), 'docker_reserved_ports': set(),
-            'wait_ports_released': None, 'restore_previous': None, 'compose': None,
+            'wait_ports_released': None, 'restore_previous': None, 'compose': None, 'edge_running': False,
         }
         patches.update(overrides)
         stack = [patch.object(launcher, name, **self.kwargs(value)) for name, value in patches.items()]
@@ -84,6 +84,28 @@ class DeployTests(unittest.TestCase):
             launcher.deploy()
         self.assertTrue(self.stopped(mocks))
         mocks['restore_previous'].assert_called_once()
+
+    def test_running_edge_replaces_services_without_stopping_them(self):
+        mocks = self.deploy(edge_running=True, rolling_deploy=None, wait_health=None)
+        launcher.deploy()
+        mocks['rolling_deploy'].assert_called_once()
+        self.assertFalse(self.stopped(mocks))
+        mocks['restore_previous'].assert_not_called()
+
+    def test_unhealthy_new_container_is_removed_and_old_one_kept(self):
+        calls = []
+
+        def fake_compose(*args, **kwargs):
+            calls.append(args)
+            if args[0] == 'ps':
+                return 'old\nnew\n' if len(calls) > 2 else 'old\n'
+
+        with patch.object(launcher, 'compose', side_effect=fake_compose), \
+             patch.object(launcher, 'wait_container', side_effect=RuntimeError('unhealthy')), \
+             patch.object(launcher.subprocess, 'run') as run:
+            with self.assertRaisesRegex(RuntimeError, 'unhealthy'):
+                launcher.roll('web', {})
+        run.assert_called_once_with(['docker', 'rm', '-f', 'new'], check=False)
 
 
 if __name__ == '__main__':

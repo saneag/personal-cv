@@ -20,8 +20,11 @@ services:
     tmpfs:
       - /tmp:rw,noexec,nosuid,nodev,size=64m,uid=1000,gid=1000,mode=1777
       - /app/.next/cache:rw,noexec,nosuid,nodev,size=128m,uid=1000,gid=1000,mode=0700
-    ports:
-      - '127.0.0.1:${WEB_PORT:-5009}:3000'
+    healthcheck:
+      test: [CMD, node, -e, "require('net').connect(3000,'127.0.0.1').on('connect',()=>process.exit(0)).on('error',()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
     logging:
       driver: json-file
       options:
@@ -30,9 +33,33 @@ services:
     extra_hosts:
       - 'host.docker.internal:host-gateway'
     networks:
-      - cv-private
+      cv-private:
+        aliases: [personal-cv-web]
     volumes:
       - /srv/hdd/project-images/personal-cv:/app/uploads
+  edge:
+    image: nginx:stable-alpine
+    ports:
+      - '127.0.0.1:${WEB_PORT:-5009}:8080'
+    volumes:
+      - ./deploy/edge:/etc/nginx/conf.d:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /var/cache/nginx
+      - /var/run
+    cap_drop:
+      - ALL
+    cap_add:
+      - CHOWN
+      - SETGID
+      - SETUID
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 32m
+    restart: unless-stopped
+    networks:
+      - cv-private
 networks:
   cv-private:
     external: true
