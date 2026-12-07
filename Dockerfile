@@ -8,10 +8,12 @@ ARG NEXT_PUBLIC_SITE_URL
 ARG NEXT_PUBLIC_TURNSTILE_SITE_KEY
 ENV NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL
 ENV NEXT_PUBLIC_TURNSTILE_SITE_KEY=$NEXT_PUBLIC_TURNSTILE_SITE_KEY
+RUN pnpm typecheck && pnpm test
+# Commit and time change on every deploy, so keep them below the steps that can stay cached.
 ARG GIT_COMMIT=
 ARG BUILT_AT=
 ENV GIT_COMMIT=$GIT_COMMIT BUILT_AT=$BUILT_AT
-RUN pnpm typecheck && pnpm test && pnpm build
+RUN pnpm build
 
 FROM node:24-bookworm-slim
 WORKDIR /app
