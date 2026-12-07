@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next-auth', () => ({ getServerSession: vi.fn() }));
 import { getServerSession } from 'next-auth';
+vi.mock('../src/lib/session-revocation', () => ({ isSessionRevoked: vi.fn(async () => false) }));
+import { isSessionRevoked } from '../src/lib/session-revocation';
+import { revokeGithubGrant } from '../src/lib/github-grant';
 import { authOptions, isOwner } from '../src/lib/auth';
 afterEach(() => {
   vi.unstubAllEnvs();
@@ -38,5 +41,23 @@ describe('owner-only access', () => {
     expect(await isOwner()).toBe(false);
     vi.mocked(getServerSession).mockResolvedValue({ ownerId: '69859268' });
     expect(await isOwner()).toBe(true);
+  });
+});
+describe('logout from all devices', () => {
+  it('rejects an owner session issued before the revocation cutoff', async () => {
+    configure();
+    vi.mocked(getServerSession).mockResolvedValue({ ownerId: '69859268', issuedAt: 1 });
+    vi.mocked(isSessionRevoked).mockResolvedValueOnce(true);
+    expect(await isOwner()).toBe(false);
+  });
+  it('revokes the GitHub grant with app credentials', async () => {
+    configure();
+    const fetchImpl = vi.fn(async () => new Response(null, { status: 204 }));
+    expect(await revokeGithubGrant('gho_token', fetchImpl as never)).toBe(true);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe('https://api.github.com/applications/client/grant');
+    expect(init.method).toBe('DELETE');
+    expect(init.body).toBe(JSON.stringify({ access_token: 'gho_token' }));
+    expect(await revokeGithubGrant(undefined, fetchImpl as never)).toBe(false);
   });
 });

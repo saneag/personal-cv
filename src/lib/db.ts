@@ -31,6 +31,7 @@ export async function migrate() {
     CREATE TABLE IF NOT EXISTS upload_parts (upload_id uuid NOT NULL, part_index integer NOT NULL, data bytea NOT NULL, expires_at timestamptz NOT NULL, PRIMARY KEY(upload_id, part_index));
     CREATE TABLE IF NOT EXISTS verification_limits (id text PRIMARY KEY, count integer NOT NULL, expires_at timestamptz NOT NULL);
     CREATE TABLE IF NOT EXISTS used_tokens (id text PRIMARY KEY, expires_at timestamptz NOT NULL);
+    CREATE TABLE IF NOT EXISTS session_state (id text PRIMARY KEY, valid_after timestamptz NOT NULL);
     CREATE TABLE IF NOT EXISTS download_grants (id text PRIMARY KEY, expires_at timestamptz NOT NULL);
   `);
 }

@@ -24,7 +24,7 @@ const muted = 'text-[color:var(--muted)]';
 const btn = '[&_[data-slot=button]]';
 export const admin = {
   shell: 'flex min-h-screen max-[600px]:block',
-  sidebar: `gap-7 border-[color:var(--line)] bg-[color:light-dark(#eeefe7,#161617)] px-[22px] py-8 [&>small]:text-[9px] [&>small]:tracking-[0.12em] [&>small]:${muted} [&>nav]:flex [&>nav]:flex-col [&>nav]:gap-1.5 [&>nav>button]:rounded-[5px] [&>nav>button]:px-3 [&>nav>button]:py-2.5 [&>nav>button]:text-left [&>nav>button]:text-[12px] [&>nav>button]:text-[color:light-dark(#68705e,#a1a1a6)] [&>nav>button[aria-current]]:bg-[color:light-dark(#dfe5d5,#2c2c2e)] [&>nav>button[aria-current]]:text-[color:light-dark(#283b21,#f5f5f7)] [&>[data-slot=button]]:mt-auto [&>[data-slot=button]]:justify-start [&>[data-slot=button]]:text-[11px]`,
+  sidebar: `gap-7 border-[color:var(--line)] bg-[color:light-dark(#eeefe7,#161617)] px-[22px] py-8 [&>small]:text-[9px] [&>small]:tracking-[0.12em] [&>small]:${muted} [&>nav]:flex [&>nav]:flex-col [&>nav]:gap-1.5 [&>nav>button]:rounded-[5px] [&>nav>button]:px-3 [&>nav>button]:py-2.5 [&>nav>button]:text-left [&>nav>button]:text-[12px] [&>nav>button]:text-[color:light-dark(#68705e,#a1a1a6)] [&>nav>button[aria-current]]:bg-[color:light-dark(#dfe5d5,#2c2c2e)] [&>nav>button[aria-current]]:text-[color:light-dark(#283b21,#f5f5f7)] [&>div:last-child]:mt-auto [&_[data-slot=button]]:justify-start [&_[data-slot=button]]:text-[11px]`,
   aside:
     'sticky top-0 hidden h-screen w-[230px] shrink-0 flex-col border-r min-[601px]:flex max-[900px]:w-[180px] max-[900px]:px-[15px] max-[900px]:py-[25px]',
   sidebarHead: 'flex items-center justify-between gap-3.5',

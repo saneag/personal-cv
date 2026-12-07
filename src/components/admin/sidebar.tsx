@@ -49,15 +49,29 @@ export function SidebarContent({ section, dirty, onSection, onLeave, onNavigate 
           </button>
         ))}
       </nav>
-      <Button
-        variant="ghost"
-        onClick={() => {
-          onNavigate?.();
-          leave(() => signOut({ callbackUrl: '/admin' }));
-        }}
-      >
-        <LogOut size={14} /> Sign out
-      </Button>
+      <div className="flex flex-col gap-1">
+        <Button
+          variant="ghost"
+          onClick={() => {
+            onNavigate?.();
+            leave(() => signOut({ callbackUrl: '/admin' }));
+          }}
+        >
+          <LogOut size={14} /> Sign out
+        </Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            onNavigate?.();
+            leave(async () => {
+              await fetch('/api/admin/logout-all', { method: 'POST' });
+              await signOut({ callbackUrl: '/admin' });
+            });
+          }}
+        >
+          <LogOut size={14} /> Sign out of all devices
+        </Button>
+      </div>
     </>
   );
 }
