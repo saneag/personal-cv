@@ -48,7 +48,7 @@ export function ProjectCard({
             </li>
           ))}
         </ul>
-        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-7">
+        <div className="mt-auto flex flex-wrap items-center gap-x-6 gap-y-2.5 pt-7 max-[600px]:flex-col max-[600px]:items-stretch max-[600px]:gap-y-3 max-[600px]:[&>*]:justify-center">
           {project.demo ? (
             <a
               className={cn(pill, 'bg-brand hover:bg-[#0077ed]')}

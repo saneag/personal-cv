@@ -36,10 +36,10 @@ export function Hero({ data, locale }: Props) {
         <p className="mx-auto mt-7 max-w-[700px] text-[length:clamp(18px,2vw,23px)] leading-[1.45] tracking-[-0.02em] text-ink-soft">
           {text(data.profile.intro, locale)}
         </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4">
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-x-7 gap-y-4 max-[600px]:flex-col max-[600px]:gap-y-3">
           <Button
             asChild
-            className="h-12 rounded-[980px] bg-brand px-[26px] text-[17px] font-normal text-white hover:bg-[#0077ed]"
+            className="h-12 rounded-[980px] bg-brand max-[600px]:w-full max-[600px]:max-w-[320px] px-[26px] text-[17px] font-normal text-white hover:bg-[#0077ed]"
           >
             <a href="#projects">{t.viewWork}</a>
           </Button>
