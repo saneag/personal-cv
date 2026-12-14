@@ -24,7 +24,9 @@ function Sprite({ rows, palette, px, className }: SpriteProps) {
     >
       {rows.flatMap((row, y) =>
         [...row].map((ch, x) =>
-          palette[ch] ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={palette[ch]} /> : null,
+          palette[ch] ? (
+            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={palette[ch]} />
+          ) : null,
         ),
       )}
     </svg>
@@ -98,7 +100,13 @@ const MOUSE: [string[], string[]] = [
 ];
 
 const MOUSE_COLORS: Palette = {
-  g: '#b9b4ad', l: '#d9d4cc', o: '#6b5f57', p: '#ff9fb0', e: '#111111', t: '#e8a0a8', n: '#ff6b8a',
+  g: '#b9b4ad',
+  l: '#d9d4cc',
+  o: '#6b5f57',
+  p: '#ff9fb0',
+  e: '#111111',
+  t: '#e8a0a8',
+  n: '#ff6b8a',
 };
 
 const SLEEPING_CAT = [
@@ -184,21 +192,58 @@ const TREES: [string, string, number, string][] = [
 ];
 
 const GRAY: Palette = {
-  b: '#9a9aa5', s: '#6f6f7a', o: '#3a3a44', d: '#3a3a44', w: '#d9d9df', e: '#2ecc71', p: '#ff8fa3',
+  b: '#9a9aa5',
+  s: '#6f6f7a',
+  o: '#3a3a44',
+  d: '#3a3a44',
+  w: '#d9d9df',
+  e: '#2ecc71',
+  p: '#ff8fa3',
 };
 const BLACK: Palette = {
-  b: '#2e2e38', s: '#1c1c24', o: '#0d0d12', d: '#0d0d12', w: '#4a4a58', e: '#ffd60a', p: '#ff8fa3',
+  b: '#2e2e38',
+  s: '#1c1c24',
+  o: '#0d0d12',
+  d: '#0d0d12',
+  w: '#4a4a58',
+  e: '#ffd60a',
+  p: '#ff8fa3',
 };
 const TABBY: Palette = {
-  b: '#f0923a', s: '#c4661c', o: '#7a3d10', d: '#5a2c0a', w: '#f9d9ad', e: '#1b1b1f', p: '#ff8fa3',
+  b: '#f0923a',
+  s: '#c4661c',
+  o: '#7a3d10',
+  d: '#5a2c0a',
+  w: '#f9d9ad',
+  e: '#1b1b1f',
+  p: '#ff8fa3',
 };
-const CHICKEN_COLORS: Palette = { w: '#fff3dc', g: '#d8c29a', r: '#ff453a', e: '#1b1b1f', O: '#ff9f0a' };
-const PIGEON_COLORS: Palette = { g: '#7c8798', h: '#b8c0cc', e: '#1b1b1f', O: '#ff9f0a', o: '#ff9f0a' };
+const CHICKEN_COLORS: Palette = {
+  w: '#fff3dc',
+  g: '#d8c29a',
+  r: '#ff453a',
+  e: '#1b1b1f',
+  O: '#ff9f0a',
+};
+const PIGEON_COLORS: Palette = {
+  g: '#7c8798',
+  h: '#b8c0cc',
+  e: '#1b1b1f',
+  O: '#ff9f0a',
+  o: '#ff9f0a',
+};
 const BALL_COLORS: Palette = { y: '#ff453a' };
 const TREE_COLORS: Palette = { g: '#2f9e44', G: '#1f7a33', t: '#8a5a2b' };
 
 const CREAM: Palette = {
-  b: '#f3e6cf', s: '#d9c4a0', o: '#6b5646', d: '#6b5646', w: '#ffffff', e: '#2ecc71', p: '#ff9fb0', g: '#4ec36b',
+  b: '#f3e6cf',
+  s: '#d9c4a0',
+  o: '#6b5646',
+  d: '#6b5646',
+  w: '#ffffff',
+  e: '#2ecc71',
+  p: '#ff9fb0',
+  g: '#4ec36b',
 };
 
 const SITTING_CAT = [
@@ -238,7 +283,9 @@ function SittingCat({ px }: { px: number }) {
     >
       {SITTING_CAT.flatMap((row, y) =>
         [...row].map((ch, x) =>
-          CREAM[ch] ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={CREAM[ch]} /> : null,
+          CREAM[ch] ? (
+            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={CREAM[ch]} />
+          ) : null,
         ),
       )}
       {EYES.map(([x, y]) => (
@@ -292,7 +339,7 @@ function Tufts({ tufts, fill }: { tufts: [number, number, number][]; fill: strin
 function GrassField() {
   return (
     <>
-      <div className="absolute inset-0 bg-[light-dark(#86d663,#1b4a2a)]" />
+      <div className="absolute inset-0 bg-[light-dark(#6f9a5c,#1b4a2a)]" />
       <svg className="absolute inset-0 size-full" shapeRendering="crispEdges" aria-hidden="true">
         <defs>
           <pattern
@@ -302,8 +349,8 @@ function GrassField() {
             patternUnits="userSpaceOnUse"
           >
             <g transform="scale(4)">
-              <Tufts tufts={TUFTS.dark} fill="light-dark(#74c852, #143a20)" />
-              <Tufts tufts={TUFTS.light} fill="light-dark(#98df78, #2a7a40)" />
+              <Tufts tufts={TUFTS.dark} fill="light-dark(#628b51, #143a20)" />
+              <Tufts tufts={TUFTS.light} fill="light-dark(#82ad6d, #2a7a40)" />
             </g>
           </pattern>
         </defs>
@@ -400,8 +447,10 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
 
   const ballPath = createPath(11, { speed: 140, pause: [0.8, 3], step: [150, 450] });
   const pigeonPath = createPath(23, { speed: 130, pause: [0.5, 2.2], step: [200, 550] });
-  const chickenLag = (t: number) => Math.max(0.5, 1.2 + 0.9 * Math.sin(t * 0.43) + 0.5 * Math.sin(t * 1.07 + 2));
-  const catLag = (t: number) => Math.max(0.5, 1.5 + 1.0 * Math.sin(t * 0.37) + 0.5 * Math.sin(t * 0.91 + 1));
+  const chickenLag = (t: number) =>
+    Math.max(0.5, 1.2 + 0.9 * Math.sin(t * 0.43) + 0.5 * Math.sin(t * 1.07 + 2));
+  const catLag = (t: number) =>
+    Math.max(0.5, 1.5 + 1.0 * Math.sin(t * 0.37) + 0.5 * Math.sin(t * 0.91 + 1));
 
   interface PlaceOptions {
     flip?: boolean;
@@ -456,10 +505,12 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
     a.lift += ((moving ? floatBy : 0) + a.boost * boostLift - a.lift) * 0.12;
     const leap = Math.abs(Math.sin(t * boostRate)) * a.boost;
     const bounce = (moving ? Math.abs(Math.sin(t * 9)) * hop : 0) + leap * boostHop;
-    const x = Math.min(Math.max(cur.x - a.facing * offsetX, PAD), Math.max(PAD, W - PAD - a.el.offsetWidth));
+    const x = Math.min(
+      Math.max(cur.x - a.facing * offsetX, PAD),
+      Math.max(PAD, W - PAD - a.el.offsetWidth),
+    );
     const y = cur.y + offsetY - a.lift - bounce;
-    a.el.style.transform =
-      `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scaleX(${flip ? a.facing : 1}) rotate(${(-leap * tilt).toFixed(1)}deg)`;
+    a.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scaleX(${flip ? a.facing : 1}) rotate(${(-leap * tilt).toFixed(1)}deg)`;
   };
 
   let pouncing = false;
@@ -492,11 +543,17 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
     });
     const c = cat.el.getBoundingClientRect();
     const p = pigeon.el.getBoundingClientRect();
-    const dist = Math.hypot(c.x + c.width / 2 - (p.x + p.width / 2), c.y + c.height / 2 - (p.y + p.height / 2));
+    const dist = Math.hypot(
+      c.x + c.width / 2 - (p.x + p.width / 2),
+      c.y + c.height / 2 - (p.y + p.height / 2),
+    );
     pouncing = dist < (pouncing ? 200 : 140);
     const k = chicken.el.getBoundingClientRect();
     const b = ball.el.getBoundingClientRect();
-    const eat = Math.hypot(k.x + k.width / 2 - (b.x + b.width / 2), k.y + k.height / 2 - (b.y + b.height / 2));
+    const eat = Math.hypot(
+      k.x + k.width / 2 - (b.x + b.width / 2),
+      k.y + k.height / 2 - (b.y + b.height / 2),
+    );
     pecking = !ball.moving && eat < (pecking ? 110 : 80);
   };
 
@@ -714,7 +771,9 @@ export function PixelScene() {
             <div className="origin-bottom animate-breathe">
               <Sprite rows={SLEEPING_CAT} palette={TABBY} px={5} />
             </div>
-            <span className="absolute -top-4 left-1 animate-zzz font-mono text-lg font-bold text-ink-soft">z</span>
+            <span className="absolute -top-4 left-1 animate-zzz font-mono text-lg font-bold text-ink-soft">
+              z
+            </span>
             <span
               className="absolute -top-8 left-8 animate-zzz font-mono text-base font-bold text-ink-soft"
               style={{ animationDelay: 'calc(var(--t, 0s) * -1 + 1.2s)' }}
