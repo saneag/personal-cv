@@ -57,6 +57,21 @@
   --animate-orbit-x: orbit-x 3s ease-in-out infinite alternate;
   --animate-orbit-y: orbit-y 6s ease-in-out infinite;
   --animate-orbit-z: orbit-z 6s steps(1, end) infinite;
+  --animate-hover: hover 2.4s ease-in-out infinite alternate;
+  @keyframes hover {
+    to {
+      transform: translateY(-6px);
+    }
+  }
+  --animate-swing: swing 3.2s ease-in-out infinite alternate;
+  @keyframes swing {
+    from {
+      transform: rotate(-7deg);
+    }
+    to {
+      transform: rotate(7deg);
+    }
+  }
   --ease-apple: cubic-bezier(0.2, 0.8, 0.2, 1);
   @keyframes flip {
     0% {
