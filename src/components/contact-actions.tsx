@@ -101,7 +101,7 @@ export function ContactActions({
   }
   return (
     <>
-      <div className="mt-8 flex flex-wrap justify-center gap-2.5">
+      <div className="mt-8 flex flex-wrap justify-center gap-2.5 min-[901px]:justify-start">
         <Button
           variant="outline"
           className={contactButton}

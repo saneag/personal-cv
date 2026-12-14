@@ -12,6 +12,8 @@ import { SkillsTile } from './portfolio/skills-tile';
 import { ExperienceTile } from './portfolio/experience-tile';
 import { LanguagesTile } from './portfolio/languages-tile';
 import { Footer } from './portfolio/footer';
+import { TypingSloth } from './portfolio/typing-sloth';
+import { Parrot } from './portfolio/parrot';
 import { DocumentLanguage } from './document-language';
 
 export function PortfolioPage({
@@ -70,28 +72,32 @@ export function PortfolioPage({
         </section>
         <section
           id="contact"
-          className="bg-night pt-20 pb-[120px] text-center text-night-text max-[600px]:pt-12 max-[600px]:pb-[72px]"
+          className="bg-night pt-20 pb-[120px] text-center text-night-text min-[901px]:text-left max-[600px]:pt-12 max-[600px]:pb-[72px]"
         >
-          <div className="wrap">
-            <div className={cn(eyebrow, 'text-night-soft')}>{t.contact}</div>
-            <h2 className="mx-auto mt-4 max-w-[820px] text-[length:clamp(44px,6.4vw,80px)] leading-[1.04] font-bold tracking-[-0.055em] text-balance">
-              {t.contactTitle}
-            </h2>
-            <p className="mx-auto mt-6 max-w-[560px] text-[21px] leading-[1.45] text-night-soft max-[600px]:text-[17px]">
-              {t.contactDesc}
-            </p>
-            <a
-              className="mt-9 inline-flex items-center gap-2 text-[length:clamp(20px,2.6vw,28px)] tracking-[-0.03em] text-link-night hover:underline"
-              href={'mailto:' + data.contact.email}
-            >
-              {data.contact.email}
-              <ArrowUpRight size={22} />
-            </a>
-            <ContactActions locale={locale} email={data.contact.email} hasCv={hasCv} />
+          <div className="wrap flex items-center justify-between gap-12 max-[900px]:flex-col">
+            <div>
+              <div className={cn(eyebrow, 'text-night-soft')}>{t.contact}</div>
+              <h2 className="mt-4 max-w-[820px] max-[900px]:mx-auto text-[length:clamp(44px,6.4vw,80px)] leading-[1.04] font-bold tracking-[-0.055em] text-balance">
+                {t.contactTitle}
+              </h2>
+              <p className="mt-6 max-w-[560px] max-[900px]:mx-auto text-[21px] leading-[1.45] text-night-soft max-[600px]:text-[17px]">
+                {t.contactDesc}
+              </p>
+              <a
+                className="mt-9 inline-flex items-center gap-2 text-[length:clamp(20px,2.6vw,28px)] tracking-[-0.03em] text-link-night hover:underline"
+                href={'mailto:' + data.contact.email}
+              >
+                {data.contact.email}
+                <ArrowUpRight size={22} />
+              </a>
+              <ContactActions locale={locale} email={data.contact.email} hasCv={hasCv} />
+            </div>
+            <TypingSloth className="shrink-0 min-[901px]:mr-8" />
           </div>
         </section>
       </main>
       <Footer data={data} locale={locale} />
+      <Parrot />
     </>
   );
 }
