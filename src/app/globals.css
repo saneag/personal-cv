@@ -30,7 +30,84 @@
 @theme {
   --animate-status-pulse: status-pulse 2s ease-out infinite;
   --animate-drift: drift 18s ease-in-out infinite alternate;
+  --animate-frame-a: frame-a 0.4s steps(1, end) infinite;
+  --animate-frame-b: frame-b 0.4s steps(1, end) infinite;
+  --animate-breathe: breathe 3.2s ease-in-out infinite alternate;
+  @keyframes frame-a {
+    50% {
+      opacity: 0;
+    }
+  }
+  @keyframes frame-b {
+    0% {
+      opacity: 0;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes breathe {
+    to {
+      transform: scaleY(1.07);
+    }
+  }
+  --animate-flip: flip 12s steps(1, end) infinite;
+  --animate-bob: bob 0.28s steps(1, end) infinite alternate;
+  --animate-zzz: zzz 2.4s ease-out infinite;
+  --animate-orbit-x: orbit-x 3s ease-in-out infinite alternate;
+  --animate-orbit-y: orbit-y 6s ease-in-out infinite;
+  --animate-orbit-z: orbit-z 6s steps(1, end) infinite;
   --ease-apple: cubic-bezier(0.2, 0.8, 0.2, 1);
+  @keyframes flip {
+    0% {
+      transform: scaleX(1);
+    }
+    50% {
+      transform: scaleX(-1);
+    }
+  }
+  @keyframes bob {
+    to {
+      transform: translateY(-3px);
+    }
+  }
+  @keyframes zzz {
+    0% {
+      opacity: 0;
+      transform: translate(0, 6px);
+    }
+    30% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(8px, -12px);
+    }
+  }
+  @keyframes orbit-x {
+    from {
+      transform: translateX(-140px);
+    }
+    to {
+      transform: translateX(140px);
+    }
+  }
+  @keyframes orbit-y {
+    25% {
+      transform: translateY(14px);
+    }
+    75% {
+      transform: translateY(-14px);
+    }
+  }
+  @keyframes orbit-z {
+    0% {
+      z-index: 3;
+    }
+    50% {
+      z-index: 1;
+    }
+  }
   @keyframes status-pulse {
     0% {
       box-shadow: 0 0 0 0 rgba(48, 209, 88, 0.55);
