@@ -63,6 +63,26 @@ export function HeaderCat() {
       bvx: 0,
       bvy: 0,
     };
+    const KEY = 'header-cat';
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+      if (saved && typeof saved.cx === 'number' && typeof saved.bx === 'number') {
+        s.cx = Math.min(Math.max(saved.cx, 0), Math.max(0, s.width - CAT_W));
+        s.bx = Math.min(Math.max(saved.bx, 0), Math.max(0, s.width - BALL_W));
+        s.dir = saved.dir === -1 ? -1 : 1;
+      }
+    } catch {}
+    const save = () => {
+      try {
+        localStorage.setItem(KEY, JSON.stringify({ cx: s.cx, bx: s.bx, dir: s.dir }));
+      } catch {}
+    };
+    const saveTimer = window.setInterval(save, 1000);
+    catEl.style.transform = `translate3d(${s.cx}px, 0, 0)`;
+    bodyEl.style.transform = `scaleX(${s.dir})`;
+    ballEl.style.transform = `translate3d(${s.bx}px, 0, 0)`;
+    window.addEventListener('pagehide', save);
+
     const poses = { walk: walkEl, sit: sitEl, lie: lieEl };
     let raf = 0;
     let last = 0;
@@ -159,6 +179,8 @@ export function HeaderCat() {
     start();
     return () => {
       desktop.removeEventListener('change', onChange);
+      window.clearInterval(saveTimer);
+      window.removeEventListener('pagehide', save);
       stop();
     };
   }, []);
