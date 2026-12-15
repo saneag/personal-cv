@@ -730,7 +730,7 @@ export function PixelScene() {
         {TREES.map(([left, top, px, className]) => (
           <div
             key={`${left}-${top}`}
-            className={`absolute -translate-x-1/2 origin-top max-[600px]:scale-[0.55] ${className}`}
+            className={`absolute z-[2] -translate-x-1/2 origin-top max-[600px]:scale-[0.55] ${className}`}
             style={{ left, top }}
           >
             <Sprite rows={TREE} palette={TREE_COLORS} px={px} />
@@ -792,7 +792,7 @@ export function PixelScene() {
           </div>
           <div
             data-actor="pigeon"
-            className="absolute top-0 left-0 will-change-transform [&:not([data-moving])_*]:[animation-play-state:paused]"
+            className="absolute z-[3] top-0 left-0 will-change-transform [&:not([data-moving])_*]:[animation-play-state:paused]"
           >
             <Walker frames={PIGEON} palette={PIGEON_COLORS} px={6} seconds={0.2} />
           </div>
