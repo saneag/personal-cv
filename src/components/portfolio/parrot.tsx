@@ -323,22 +323,66 @@ const BRANCH = (() => {
   return grid.map((row) => row.join(''));
 })();
 
+const SEEDS = ['..Y.Y..', '.YkYkY.', 'kYkYkYk'];
+const SEED_PALETTE: Record<string, string> = { Y: '#e8c25a', k: '#8a5a24' };
+const EAT_QUIET_MS = 10000;
+
 // A perch in the footer where the parrot waits after being dismissed; clicking it brings the parrot back.
 export function ParrotPerch({ lines }: { lines: string[] }) {
   const perched = usePerched();
   const ref = useRef<HTMLButtonElement>(null);
   const [line, setLine] = useState<string | null>(null);
+  const [eating, setEating] = useState(false);
+  const lastEat = useRef(0);
 
   useEffect(() => {
     const el = ref.current;
     if (!perched || !el) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let hideTimer: number | undefined;
+    let speakTimer: number | undefined;
+    let eatTimer: number | undefined;
+    let endEatTimer: number | undefined;
+    let isEating = false;
+
+    const stopEating = () => {
+      window.clearTimeout(eatTimer);
+      window.clearTimeout(endEatTimer);
+      if (isEating) lastEat.current = Date.now();
+      isEating = false;
+      setEating(false);
+    };
+    const scheduleEat = (minDelay: number) => {
+      if (reduced) return;
+      eatTimer = window.setTimeout(
+        () => {
+          isEating = true;
+          setEating(true);
+          endEatTimer = window.setTimeout(
+            () => {
+              stopEating();
+              scheduleEat(EAT_QUIET_MS);
+            },
+            2500 + Math.random() * 2500,
+          );
+        },
+        minDelay + Math.random() * 10000,
+      );
+    };
+
     const observer = new IntersectionObserver(
       ([entry]) => {
         window.clearTimeout(hideTimer);
+        window.clearTimeout(speakTimer);
+        stopEating();
         if (!entry.isIntersecting) return setLine(null);
-        setLine(pick(lines, '') || null);
-        hideTimer = window.setTimeout(() => setLine(null), SPEAK_MS);
+        // Keep a quiet gap around the phrase: no eating shortly before or after it.
+        const wait = Math.max(0, lastEat.current + EAT_QUIET_MS - Date.now());
+        speakTimer = window.setTimeout(() => {
+          setLine(pick(lines, '') || null);
+          hideTimer = window.setTimeout(() => setLine(null), SPEAK_MS);
+          scheduleEat(SPEAK_MS + EAT_QUIET_MS);
+        }, wait);
       },
       { threshold: 0.9 },
     );
@@ -346,6 +390,8 @@ export function ParrotPerch({ lines }: { lines: string[] }) {
     return () => {
       observer.disconnect();
       window.clearTimeout(hideTimer);
+      window.clearTimeout(speakTimer);
+      stopEating();
     };
   }, [perched, lines]);
 
@@ -365,7 +411,7 @@ export function ParrotPerch({ lines }: { lines: string[] }) {
             ref={ref}
             type="button"
             aria-label="Bring the parrot back"
-            className="block cursor-pointer"
+            className="relative block cursor-pointer"
             onClick={(e) => {
               const rect = e.currentTarget.getBoundingClientRect();
               window.dispatchEvent(
@@ -383,7 +429,13 @@ export function ParrotPerch({ lines }: { lines: string[] }) {
               rows={FRAMES[1]}
               palette={PALETTE}
               px={PX}
-              className="relative z-10 mr-10 -mb-1 ml-auto block"
+              className={`relative z-10 mr-10 -mb-1 ml-auto block origin-bottom ${eating ? 'animate-peck' : ''}`}
+            />
+            <PixelArt
+              rows={SEEDS}
+              palette={SEED_PALETTE}
+              px={3}
+              className="absolute bottom-3 left-6 z-20 block"
             />
             <PixelArt rows={BRANCH} palette={BRANCH_PALETTE} px={PX} className="block" />
           </button>
