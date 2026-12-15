@@ -434,8 +434,10 @@ interface Actor {
 }
 
 // Extra gap so tilted or leaping sprites never touch a trunk.
-const CLEARANCE = 10;
+const CLEARANCE = 6;
 const MAX_SPEED = 520;
+// Half-height of the strip of ground a trunk occupies: animals can pass in front of it or behind it, never through it.
+const FOOTPRINT = 10;
 
 interface Box {
   l: number;
@@ -444,46 +446,44 @@ interface Box {
   b: number;
 }
 
-// Pushes a w*h box out of every obstacle along the ray from the obstacle's centre, so animals walk around trees instead of over them.
-function pushOut(x: number, y: number, w: number, h: number, boxes: Box[]) {
-  for (let pass = 0; pass < 2; pass++) {
-    for (const box of boxes) {
-      const ox = (box.l + box.r) / 2;
-      const oy = (box.t + box.b) / 2;
-      const hw = (box.r - box.l) / 2 + w / 2 + CLEARANCE;
-      const hh = (box.b - box.t) / 2 + h / 2 + CLEARANCE;
-      let dx = x + w / 2 - ox;
-      let dy = y + h / 2 - oy;
-      if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) continue;
-      let s = Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
-      if (s < 1e-3) {
-        dx = hw;
-        dy = 0;
-        s = 1;
-      }
-      x = ox + dx / s - w / 2;
-      y = oy + dy / s - h / 2;
-    }
+// Keeps an animal's feet out of every trunk footprint. It sidesteps vertically (in front of or behind the trunk) and drifts away
+// horizontally while blocked, so it walks around the trunk instead of running up through it.
+function avoidTrunks(x: number, y: number, w: number, h: number, boxes: Box[], drift: number) {
+  for (const box of boxes) {
+    const ox = (box.l + box.r) / 2;
+    const oy = (box.t + box.b) / 2;
+    const hw = (box.r - box.l) / 2 + w / 2 + CLEARANCE;
+    const hh = (box.b - box.t) / 2;
+    const dx = x + w / 2 - ox;
+    const dy = y + h - oy;
+    if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) continue;
+    y = oy + (dy >= 0 ? hh : -hh) - h;
+    x += (dx >= 0 ? 1 : -1) * drift;
   }
   return { x, y };
 }
 
-function readTrees(root: HTMLElement): Box[] {
+// Reads the trunk footprints and depth-sorts every tree by its base, so animals can be drawn in front of or behind each one.
+function syncTrees(root: HTMLElement): Box[] {
   const origin = root.getBoundingClientRect();
-  return (
-    [...(root.parentElement?.querySelectorAll<HTMLElement>('[data-tree]') ?? [])]
-      .map((el) => el.getBoundingClientRect())
-      .filter((r) => r.width > 0)
-      // Only the trunk blocks animals: columns 4-8 of 14 and rows 7-12 of the 12-row tree sprite.
-      .map((r) => ({
-        l: r.left - origin.left + r.width * (4 / 14),
-        t: r.top - origin.top + r.height * (7 / 12),
-        r: r.left - origin.left + r.width * (8 / 14),
-        b: r.bottom - origin.top,
-      }))
-  );
+  const boxes: Box[] = [];
+  root.parentElement?.querySelectorAll<HTMLElement>('[data-tree]').forEach((el) => {
+    const r = el.getBoundingClientRect();
+    if (r.width <= 0) return;
+    const base = r.bottom - origin.top;
+    const z = String(Math.round(base));
+    if (el.style.zIndex !== z) el.style.zIndex = z;
+    if (el.dataset.tree === 'main') root.parentElement?.style.setProperty('--tz', z);
+    // The trunk occupies columns 4-8 of the 14-wide tree sprite.
+    boxes.push({
+      l: r.left - origin.left + r.width * (4 / 14),
+      t: base - FOOTPRINT,
+      r: r.left - origin.left + r.width * (8 / 14),
+      b: base + FOOTPRINT,
+    });
+  });
+  return boxes;
 }
-
 const PAD = 16;
 const TOP = 72;
 const BOTTOM = 24;
@@ -581,11 +581,20 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
           ny = a.gy + ((wantY - a.gy) / dist) * reach;
         }
       }
-      const clear = pushOut(nx, ny, a.el.offsetWidth, a.el.offsetHeight, boxes);
-      a.gx = clear.x;
+      const dt = Math.min(Math.max(t - a.at, 0), 0.05);
+      const clear = avoidTrunks(
+        nx,
+        ny,
+        a.el.offsetWidth,
+        a.el.offsetHeight,
+        boxes,
+        MAX_SPEED * 0.6 * dt,
+      );
+      a.gx = Math.min(Math.max(clear.x, PAD), Math.max(PAD, W - PAD - a.el.offsetWidth));
       a.gy = clear.y;
     }
     a.at = t;
+    a.el.style.zIndex = flies ? '9000' : String(Math.round(a.gy + a.el.offsetHeight));
     const x = a.gx;
     const y = a.gy - a.lift - bounce;
     a.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scaleX(${flip ? a.facing : 1}) rotate(${(-leap * tilt).toFixed(1)}deg)`;
@@ -596,7 +605,7 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
   let pecking = false;
   const frame = () => {
     const t = now();
-    boxes = readTrees(root);
+    boxes = syncTrees(root);
     place(ball, ballPath, t, t, { flip: false, hop: 16 });
     // Negative tilt and hop tip the chicken's head down and dip it, like pecking the ball.
     place(chicken, ballPath, t - chickenLag(t), t, {
@@ -712,9 +721,10 @@ function startWatcher(root: HTMLElement, animate: boolean) {
         y = ny;
       }
     }
-    const clear = pushOut(x, y, w, h, readTrees(root));
-    x = clear.x;
+    const clear = avoidTrunks(x, y, w, h, syncTrees(root), WATCH_SPEED * 0.6 * dt);
+    x = Math.min(Math.max(clear.x, PAD), Math.max(PAD, W - PAD - w));
     y = clear.y;
+    el.style.zIndex = String(Math.round(y + h));
     if (walking !== moving) {
       moving = walking;
       el.toggleAttribute('data-moving', moving);
@@ -802,7 +812,10 @@ function useSceneClock() {
 export function PixelScene() {
   const clock = useSceneClock();
   return (
-    <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+    <div
+      className="pointer-events-none absolute inset-0 isolate overflow-hidden"
+      aria-hidden="true"
+    >
       <GrassField />
       <div className="absolute inset-0 [--tree-top:42%] max-[600px]:[--tree-top:68%]">
         {FLOWERS.map(({ left, top, color, px }) => (
@@ -815,7 +828,7 @@ export function PixelScene() {
           <div
             key={`${left}-${top}`}
             data-tree
-            className={`absolute z-[2] -translate-x-1/2 origin-top max-[600px]:scale-[0.55] ${className}`}
+            className={`absolute -translate-x-1/2 origin-top max-[600px]:scale-[0.55] ${className}`}
             style={{ left, top }}
           >
             <Sprite rows={TREE} palette={TREE_COLORS} px={px} />
@@ -877,7 +890,7 @@ export function PixelScene() {
           </div>
           <div
             data-actor="pigeon"
-            className="absolute z-[3] top-0 left-0 will-change-transform [&:not([data-moving])_*]:[animation-play-state:paused]"
+            className="absolute top-0 left-0 will-change-transform [&:not([data-moving])_*]:[animation-play-state:paused]"
           >
             <Walker frames={PIGEON} palette={PIGEON_COLORS} px={6} seconds={0.2} />
           </div>
@@ -913,7 +926,7 @@ export function PixelScene() {
           </div>
         </div>
 
-        <div data-tree className="absolute top-(--tree-top) left-[88%] z-[2] -translate-x-1/2">
+        <div data-tree="main" className="absolute top-(--tree-top) left-[88%] -translate-x-1/2">
           <Sprite rows={TREE} palette={TREE_COLORS} px={18} />
         </div>
       </div>
