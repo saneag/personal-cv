@@ -11,7 +11,7 @@ interface SpriteProps {
   className?: string;
 }
 
-function Sprite({ rows, palette, px, className }: SpriteProps) {
+export function Sprite({ rows, palette, px, className }: SpriteProps) {
   const width = rows[0].length;
   return (
     <svg
@@ -40,7 +40,7 @@ interface WalkerProps {
   seconds?: number;
 }
 
-function Walker({ frames, palette, px, seconds = 0.4 }: WalkerProps) {
+export function Walker({ frames, palette, px, seconds = 0.4 }: WalkerProps) {
   const style = { animationDuration: `${seconds}s` };
   return (
     <div className="relative">
@@ -79,7 +79,7 @@ const CAT_STRIDE_IN = [
   '.....dd..dd..dd..dd.....',
 ];
 
-const RUNNING_CAT: [string[], string[]] = [
+export const RUNNING_CAT: [string[], string[]] = [
   [...CAT_BODY, ...CAT_STRIDE_OUT],
   [...CAT_BODY, ...CAT_STRIDE_IN],
 ];
@@ -142,7 +142,7 @@ const PIGEON: [string[], string[]] = [
   ['.hh..ggg.', 'hhh.ggegO', '.hggggggg', '..gggggg.', '...gggg..', '....o.o..'],
 ];
 
-const BALL = ['.y.', 'yyy', '.y.'];
+export const BALL = ['.y.', 'yyy', '.y.'];
 
 const TREE = [
   '....gggggg....',
@@ -209,7 +209,7 @@ const BLACK: Palette = {
   e: '#ffd60a',
   p: '#ff8fa3',
 };
-const TABBY: Palette = {
+export const TABBY: Palette = {
   b: '#f0923a',
   s: '#c4661c',
   o: '#7a3d10',
@@ -232,7 +232,7 @@ const PIGEON_COLORS: Palette = {
   O: '#ff9f0a',
   o: '#ff9f0a',
 };
-const BALL_COLORS: Palette = { y: '#ff453a' };
+export const BALL_COLORS: Palette = { y: '#ff453a' };
 const TREE_COLORS: Palette = { g: '#2f9e44', G: '#1f7a33', t: '#8a5a2b' };
 
 const CREAM: Palette = {

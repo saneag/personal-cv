@@ -6,6 +6,7 @@ import { LanguageSwitcher } from './language-switcher';
 import { ThemeToggle } from './theme-toggle';
 import { AnchorLink } from './anchor-link';
 import { skipLink } from '@/lib/styles';
+import { HeaderCat } from './portfolio/header-cat';
 const navLink =
   'flex items-center gap-[3px] whitespace-nowrap text-[#e8e8ed] opacity-80 transition-opacity duration-200 hover:opacity-100';
 export function SiteHeader({ locale }: { locale: Locale }) {
@@ -47,6 +48,7 @@ export function SiteHeader({ locale }: { locale: Locale }) {
             <LanguageSwitcher locale={locale} />
           </div>
         </div>
+        <HeaderCat />
       </header>
     </>
   );
