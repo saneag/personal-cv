@@ -1,7 +1,21 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { BALL, BALL_COLORS, RUNNING_CAT, Sprite, TABBY, Walker } from './pixel-scene';
+import { BALL, BALL_COLORS, RUNNING_CAT, SLEEPING_CAT, Sprite, TABBY, Walker } from './pixel-scene';
+
+const SITTING_CAT = [
+  '......o...o...',
+  '.....obo.obo..',
+  '.....obbbbbo..',
+  '.....bebbebo..',
+  '.....bbbpbbo..',
+  '..ooobbwwwbo..',
+  '.obbbbbwwwbo..',
+  'dbbbbbbwwbbo..',
+  'dbbbbbbbbbbo..',
+  '.dbbbbbbbbwwo.',
+  '..ooooooooooo.',
+];
 
 const PX = 2;
 const CAT_W = 24 * PX;
@@ -18,13 +32,19 @@ export function HeaderCat() {
   const cat = useRef<HTMLDivElement>(null);
   const body = useRef<HTMLDivElement>(null);
   const ball = useRef<HTMLDivElement>(null);
+  const walk = useRef<HTMLDivElement>(null);
+  const sit = useRef<HTMLDivElement>(null);
+  const lie = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const container = root.current;
     const catEl = cat.current;
     const bodyEl = body.current;
     const ballEl = ball.current;
-    if (!container || !catEl || !bodyEl || !ballEl) return;
+    const walkEl = walk.current;
+    const sitEl = sit.current;
+    const lieEl = lie.current;
+    if (!container || !catEl || !bodyEl || !ballEl || !walkEl || !sitEl || !lieEl) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktop = window.matchMedia('(min-width: 901px)');
     if (reduced) return;
@@ -35,12 +55,15 @@ export function HeaderCat() {
       cy: 0,
       cvy: 0,
       dir: 1,
+      pose: 'sit' as 'walk' | 'sit' | 'lie',
       rest: 1,
+      chase: 12,
       bx: 240,
       by: 0,
       bvx: 0,
       bvy: 0,
     };
+    const poses = { walk: walkEl, sit: sitEl, lie: lieEl };
     let raf = 0;
     let last = 0;
 
@@ -48,8 +71,10 @@ export function HeaderCat() {
       s.bvx = s.dir * rand(160, 340);
       s.bvy = rand(110, 190);
       const roll = Math.random();
-      if (roll < 0.35) s.rest = rand(0.8, 2.2);
-      else if (roll < 0.6) s.cvy = 170;
+      if (roll < 0.3) {
+        s.pose = 'sit';
+        s.rest = rand(2, 5);
+      } else if (roll < 0.55) s.cvy = 170;
     };
 
     const frame = (at: number) => {
@@ -79,23 +104,40 @@ export function HeaderCat() {
       }
 
       let moving = false;
-      let speed = 0;
-      if (s.rest > 0) {
+      const toBall = s.bx + BALL_W / 2 - (s.cx + CAT_W / 2);
+      // Only turn around when the ball is clearly on the other side, so the cat never jitters in place.
+      if (s.pose !== 'lie' && Math.abs(toBall) > 14) s.dir = toBall >= 0 ? 1 : -1;
+
+      if (s.pose !== 'walk') {
         s.rest -= dt;
-        s.dir = s.bx + BALL_W / 2 >= s.cx + CAT_W / 2 ? 1 : -1;
+        if (s.rest <= 0) {
+          if (s.pose === 'sit' && Math.random() < 0.35) {
+            s.pose = 'lie';
+            s.rest = rand(4, 8);
+          } else {
+            s.pose = 'walk';
+            s.chase = rand(8, 18);
+          }
+        }
       } else {
+        s.chase -= dt;
         const nose = s.cx + (s.dir > 0 ? CAT_W - 2 : 2);
         const dx = s.bx + BALL_W / 2 - nose;
-        s.dir = dx >= 0 ? 1 : -1;
         if (Math.abs(dx) < 6 && s.by < 8) kick();
-        else {
-          speed = Math.abs(dx) > 150 ? RUN_SPEED : WALK_SPEED;
+        else if (s.chase <= 0 && grounded && Math.abs(toBall) > 60) {
+          s.pose = 'sit';
+          s.rest = rand(3, 7);
+        } else {
+          const speed = Math.abs(dx) > 150 ? RUN_SPEED : WALK_SPEED;
           s.cx = Math.min(Math.max(s.cx + s.dir * speed * dt, 0), s.width - CAT_W);
           moving = true;
           if (grounded && Math.random() < 0.25 * dt) s.cvy = 170;
         }
       }
 
+      for (const [name, el] of Object.entries(poses)) {
+        el.style.display = name === s.pose ? '' : 'none';
+      }
       catEl.style.transform = `translate3d(${s.cx}px, ${-s.cy}px, 0)`;
       bodyEl.style.transform = `scaleX(${s.dir}) rotate(${s.cy > 0 ? -12 * Math.sign(s.cvy || 1) * s.dir : 0}deg)`;
       if (moving || !grounded) bodyEl.setAttribute('data-moving', '');
@@ -135,7 +177,15 @@ export function HeaderCat() {
           ref={body}
           className="origin-center [&:not([data-moving])_*]:[animation-play-state:paused]"
         >
-          <Walker frames={RUNNING_CAT} palette={TABBY} px={PX} />
+          <div ref={walk} style={{ display: 'none' }}>
+            <Walker frames={RUNNING_CAT} palette={TABBY} px={PX} />
+          </div>
+          <div ref={sit} className="flex justify-center">
+            <Sprite rows={SITTING_CAT} palette={TABBY} px={PX} />
+          </div>
+          <div ref={lie} className="flex justify-center" style={{ display: 'none' }}>
+            <Sprite rows={SLEEPING_CAT} palette={TABBY} px={PX} />
+          </div>
         </div>
       </div>
     </div>

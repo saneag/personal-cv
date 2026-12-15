@@ -109,7 +109,7 @@ const MOUSE_COLORS: Palette = {
   n: '#ff6b8a',
 };
 
-const SLEEPING_CAT = [
+export const SLEEPING_CAT = [
   '.o...o............',
   'opo.opo...........',
   'obbbbbbooooooooo..',
