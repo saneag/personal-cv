@@ -11,11 +11,11 @@ interface Props {
 
 export function Footer({ data, locale }: Props) {
   return (
-    <footer className="relative border-t border-[#1d1d1f] bg-night text-night-soft">
+    <footer className="relative border-t border-[light-dark(#e5e5ea,#1d1d1f)] bg-[light-dark(#fff,#000)] text-ink-soft">
       <ParrotPerch lines={localizeParrot(data.parrot, locale).perch} />
       <div className="wrap flex min-h-[88px] items-center gap-6 text-[12px] max-[600px]:flex-col max-[600px]:justify-center max-[600px]:gap-3 max-[600px]:py-8 max-[600px]:text-center">
         <HomeLink
-          className="text-[22px] leading-none font-bold tracking-[-2px] text-white hover:text-white"
+          className="text-[22px] leading-none font-bold tracking-[-2px] text-foreground hover:text-foreground"
           href={'/' + locale}
         >
           ag<span>.</span>
@@ -25,7 +25,7 @@ export function Footer({ data, locale }: Props) {
         </span>
         <div className="ml-auto flex gap-6 max-[600px]:ml-0">
           <a
-            className="flex items-center gap-1.5 hover:text-white"
+            className="flex items-center gap-1.5 hover:text-foreground"
             href={data.contact.github}
             target="_blank"
             rel="noopener noreferrer"
@@ -34,7 +34,7 @@ export function Footer({ data, locale }: Props) {
             GitHub
           </a>
           <a
-            className="flex items-center gap-1.5 hover:text-white"
+            className="flex items-center gap-1.5 hover:text-foreground"
             href={data.contact.linkedin}
             target="_blank"
             rel="noopener noreferrer"

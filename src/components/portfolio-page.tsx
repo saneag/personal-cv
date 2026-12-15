@@ -56,13 +56,13 @@ export function PortfolioPage({
         </section>
         <section
           id="projects"
-          className="bg-night pt-[120px] pb-20 text-night-text max-[600px]:pt-[72px] max-[600px]:pb-12"
+          className="bg-[light-dark(#fff,#000)] pt-[120px] pb-20 text-foreground max-[600px]:pt-[72px] max-[600px]:pb-12"
         >
           <div className="wrap">
             <header className={sectionHead}>
-              <div className={cn(eyebrow, 'text-night-soft')}>{t.work}</div>
+              <div className={cn(eyebrow, 'text-ink-soft')}>{t.work}</div>
               <h2 className={sectionTitle}>{t.projectsIntro}</h2>
-              <p className={cn(sectionLead, 'text-night-soft')}>{t.projectsDesc}</p>
+              <p className={cn(sectionLead, 'text-ink-soft')}>{t.projectsDesc}</p>
             </header>
             <div className="grid grid-cols-2 gap-6 max-[900px]:grid-cols-1">
               {[...featured, ...earlier].map((p) => (
