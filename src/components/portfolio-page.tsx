@@ -73,7 +73,7 @@ export function PortfolioPage({
         </section>
         <section
           id="contact"
-          className="bg-night pt-20 pb-[120px] text-center text-night-text min-[901px]:text-left max-[600px]:pt-12 max-[600px]:pb-[72px]"
+          className="bg-night pt-20 pb-[120px] text-center text-night-text min-[901px]:text-left max-[900px]:pb-[150px] max-[600px]:pt-12"
         >
           <div className="wrap flex items-center justify-between gap-12 max-[900px]:flex-col">
             <div>
