@@ -106,7 +106,7 @@ export function EntryControls({ list, item, index: i, path, accordionKey }: Prop
         variant="ghost"
         size="icon"
         onClick={() =>
-          typeof item === 'string'
+          typeof item === 'string' || path[0] === 'parrot'
             ? remove()
             : ask({
                 title: 'Remove this entry?',

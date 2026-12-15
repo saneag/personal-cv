@@ -65,7 +65,7 @@ export function TranslationField({
     return <LevelSelect value={value} path={path} id={id} />;
   return (
     <div className={admin.field}>
-      <Label htmlFor={id}>{path[0] === 'parrot' ? 'Phrase' : human(key)}</Label>
+      <Label htmlFor={id}>{human(key)}</Label>
       <Textarea
         id={id}
         rows={value[locale].length > 180 ? 5 : 2}

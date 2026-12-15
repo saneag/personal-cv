@@ -5,6 +5,7 @@ import { Label } from '../ui/label';
 import { Switch } from '../ui/switch';
 import { ArrayField } from './array-field';
 import { useEditor } from './context';
+import { ParrotFields } from './parrot-fields';
 import { StringField } from './string-field';
 import { isTranslation, TranslationField } from './translation-field';
 
@@ -28,6 +29,10 @@ export function Fields({ value, path }: { value: unknown; path: Path }) {
   if (Array.isArray(value)) return <ArrayField value={value} path={path} id={id} />;
   if (typeof value === 'boolean') return <BooleanField value={value} path={path} id={id} />;
   if (typeof value === 'string') return <StringField value={value} path={path} id={id} />;
+  if (path.length === 1 && path[0] === 'parrot' && value && typeof value === 'object')
+    return (
+      <ParrotFields value={value as Parameters<typeof ParrotFields>[0]['value']} path={path} />
+    );
   if (value && typeof value === 'object')
     return (
       <>
