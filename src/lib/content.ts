@@ -11,7 +11,7 @@ export interface Snapshot {
 }
 export const starter = portfolioSchema.parse(seed);
 export const CONTENT_TAG = 'portfolio-published';
-export const getPortfolio = unstable_cache(
+const getCachedPortfolio = unstable_cache(
   async (): Promise<Portfolio> => {
     if (!databaseConfigured()) return starter;
     const {
@@ -23,6 +23,9 @@ export const getPortfolio = unstable_cache(
   [CONTENT_TAG, 'themed-media'],
   { tags: [CONTENT_TAG], revalidate: 3600 },
 );
+// Re-parse so entries cached before a schema change still gain new defaults.
+export const getPortfolio = async (): Promise<Portfolio> =>
+  portfolioSchema.parse(await getCachedPortfolio());
 export async function getDraft() {
   const {
     rows: [doc],
