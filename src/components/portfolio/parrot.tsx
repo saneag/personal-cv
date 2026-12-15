@@ -10,6 +10,7 @@ const STORAGE_KEY = 'parrot-dismissed';
 const PERCH_EVENT = 'parrot-perch-change';
 const LEAVE_TALK_MS = 1800;
 const LEAVE_FLY_MS = 1600;
+const RETURN_EVENT = 'parrot-return';
 const PERCH_INSET = 40;
 const PERCH_LIFT = 12;
 
@@ -113,6 +114,7 @@ export function Parrot({ lines }: { lines: ParrotLines }) {
   const [line, setLine] = useState<string | null>(null);
   const [exiting, setExiting] = useState(false);
   const [perchTarget, setPerchTarget] = useState<{ left: number; bottom: number } | null>(null);
+  const [returnFrom, setReturnFrom] = useState<{ left: number; bottom: number } | null>(null);
   const leaving = useRef(false);
   const perched = usePerched();
   const last = useRef({ line: '', time: 0, section: '' });
@@ -202,6 +204,30 @@ export function Parrot({ lines }: { lines: ParrotLines }) {
     return () => window.clearInterval(id);
   }, [active, flying, exiting]);
 
+  useEffect(() => {
+    const onReturn = (event: Event) => {
+      const from = (event as CustomEvent<{ left: number; bottom: number }>).detail;
+      setReturnFrom(from);
+      setFacingRight(from.left < (slot % 2 === 0 ? window.innerWidth - 96 : 12));
+      setFlying(true);
+      window.setTimeout(() => setFlying(false), LEAVE_FLY_MS);
+    };
+    window.addEventListener(RETURN_EVENT, onReturn);
+    return () => window.removeEventListener(RETURN_EVENT, onReturn);
+  }, [slot]);
+
+  useEffect(() => {
+    if (!returnFrom || !active) return;
+    let second = 0;
+    const first = requestAnimationFrame(() => {
+      second = requestAnimationFrame(() => setReturnFrom(null));
+    });
+    return () => {
+      cancelAnimationFrame(first);
+      cancelAnimationFrame(second);
+    };
+  }, [returnFrom, active]);
+
   if (!active) return null;
 
   const leave = () => {
@@ -233,8 +259,20 @@ export function Parrot({ lines }: { lines: ParrotLines }) {
 
   const onRight = slot % 2 === 0;
   const style: React.CSSProperties = {
-    left: exiting && perchTarget ? `${perchTarget.left}px` : onRight ? 'calc(100% - 96px)' : '12px',
-    bottom: exiting ? (perchTarget ? `${perchTarget.bottom}px` : '-15%') : `${HEIGHTS[slot]}%`,
+    left: returnFrom
+      ? `${returnFrom.left}px`
+      : exiting && perchTarget
+        ? `${perchTarget.left}px`
+        : onRight
+          ? 'calc(100% - 96px)'
+          : '12px',
+    bottom: returnFrom
+      ? `${returnFrom.bottom}px`
+      : exiting
+        ? perchTarget
+          ? `${perchTarget.bottom}px`
+          : '-15%'
+        : `${HEIGHTS[slot]}%`,
     transition: 'left 1.6s cubic-bezier(0.4, 0, 0.2, 1), bottom 1.6s cubic-bezier(0.4, 0, 0.2, 1)',
   };
 
@@ -328,7 +366,18 @@ export function ParrotPerch({ lines }: { lines: string[] }) {
             type="button"
             aria-label="Bring the parrot back"
             className="block cursor-pointer"
-            onClick={() => setPerched(false)}
+            onClick={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              window.dispatchEvent(
+                new CustomEvent(RETURN_EVENT, {
+                  detail: {
+                    left: rect.right - PERCH_INSET - 16 * PX,
+                    bottom: window.innerHeight - rect.bottom + PERCH_LIFT,
+                  },
+                }),
+              );
+              setPerched(false);
+            }}
           >
             <PixelArt
               rows={FRAMES[1]}
