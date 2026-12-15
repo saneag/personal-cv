@@ -10,6 +10,8 @@ const STORAGE_KEY = 'parrot-dismissed';
 const PERCH_EVENT = 'parrot-perch-change';
 const LEAVE_TALK_MS = 1800;
 const LEAVE_FLY_MS = 1600;
+const PERCH_INSET = 40;
+const PERCH_LIFT = 12;
 
 function subscribe(onChange: () => void) {
   window.addEventListener(PERCH_EVENT, onChange);
@@ -110,6 +112,7 @@ export function Parrot({ lines }: { lines: ParrotLines }) {
   const [facingRight, setFacingRight] = useState(false);
   const [line, setLine] = useState<string | null>(null);
   const [exiting, setExiting] = useState(false);
+  const [perchTarget, setPerchTarget] = useState<{ left: number; bottom: number } | null>(null);
   const leaving = useRef(false);
   const perched = usePerched();
   const last = useRef({ line: '', time: 0, section: '' });
@@ -206,21 +209,32 @@ export function Parrot({ lines }: { lines: ParrotLines }) {
     leaving.current = true;
     setLine(pick(linesRef.current.leave, ''));
     window.setTimeout(() => {
-      setFacingRight(true);
+      // Near the footer, fly straight to the perch instead of leaving the screen.
+      const anchor = document.getElementById('parrot-perch')?.getBoundingClientRect();
+      const visible = anchor && anchor.bottom > 0 && anchor.top < window.innerHeight;
+      const target = visible
+        ? {
+            left: anchor.right - PERCH_INSET - 16 * PX,
+            bottom: window.innerHeight - anchor.bottom + PERCH_LIFT,
+          }
+        : null;
+      setFacingRight(target ? target.left > (onRight ? window.innerWidth - 96 : 12) : true);
+      setPerchTarget(target);
       setExiting(true);
     }, LEAVE_TALK_MS);
     window.setTimeout(() => {
       setPerched(true);
       leaving.current = false;
       setExiting(false);
+      setPerchTarget(null);
       setLine(null);
     }, LEAVE_TALK_MS + LEAVE_FLY_MS);
   };
 
   const onRight = slot % 2 === 0;
   const style: React.CSSProperties = {
-    left: onRight ? 'calc(100% - 96px)' : '12px',
-    bottom: exiting ? '-15%' : `${HEIGHTS[slot]}%`,
+    left: exiting && perchTarget ? `${perchTarget.left}px` : onRight ? 'calc(100% - 96px)' : '12px',
+    bottom: exiting ? (perchTarget ? `${perchTarget.bottom}px` : '-15%') : `${HEIGHTS[slot]}%`,
     transition: 'left 1.6s cubic-bezier(0.4, 0, 0.2, 1), bottom 1.6s cubic-bezier(0.4, 0, 0.2, 1)',
   };
 
@@ -297,33 +311,35 @@ export function ParrotPerch({ lines }: { lines: string[] }) {
     };
   }, [perched, lines]);
 
-  if (!perched) return null;
-
   return (
-    <div className="absolute right-[10%] bottom-full max-[600px]:right-4">
-      {line && (
-        <div
-          aria-hidden="true"
-          className="absolute right-0 bottom-full mb-1 w-max max-w-[190px] rounded-xl bg-white px-3 py-2 text-[13px] leading-snug font-semibold text-black shadow-lg"
-        >
-          {line}
-        </div>
+    <div id="parrot-perch" className="absolute right-[10%] bottom-full max-[600px]:right-4">
+      {perched && (
+        <>
+          {line && (
+            <div
+              aria-hidden="true"
+              className="absolute right-0 bottom-full mb-1 w-max max-w-[190px] rounded-xl bg-white px-3 py-2 text-[13px] leading-snug font-semibold text-black shadow-lg"
+            >
+              {line}
+            </div>
+          )}
+          <button
+            ref={ref}
+            type="button"
+            aria-label="Bring the parrot back"
+            className="block cursor-pointer"
+            onClick={() => setPerched(false)}
+          >
+            <PixelArt
+              rows={FRAMES[1]}
+              palette={PALETTE}
+              px={PX}
+              className="relative z-10 mr-10 -mb-1 ml-auto block"
+            />
+            <PixelArt rows={BRANCH} palette={BRANCH_PALETTE} px={PX} className="block" />
+          </button>
+        </>
       )}
-      <button
-        ref={ref}
-        type="button"
-        aria-label="Bring the parrot back"
-        className="block cursor-pointer"
-        onClick={() => setPerched(false)}
-      >
-        <PixelArt
-          rows={FRAMES[1]}
-          palette={PALETTE}
-          px={PX}
-          className="relative z-10 mr-10 -mb-1 ml-auto block"
-        />
-        <PixelArt rows={BRANCH} palette={BRANCH_PALETTE} px={PX} className="block" />
-      </button>
     </div>
   );
 }
