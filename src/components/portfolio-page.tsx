@@ -73,19 +73,19 @@ export function PortfolioPage({
         </section>
         <section
           id="contact"
-          className="bg-night pt-20 pb-[120px] text-center text-night-text min-[901px]:text-left max-[900px]:pb-[150px] max-[600px]:pt-12"
+          className="bg-[light-dark(#f5f5f7,#000)] pt-20 pb-[120px] text-center text-foreground min-[901px]:text-left max-[900px]:pb-[150px] max-[600px]:pt-12"
         >
           <div className="wrap flex items-center justify-between gap-12 max-[900px]:flex-col">
             <div>
-              <div className={cn(eyebrow, 'text-night-soft')}>{t.contact}</div>
+              <div className={cn(eyebrow, 'text-ink-soft')}>{t.contact}</div>
               <h2 className="mt-4 max-w-[820px] max-[900px]:mx-auto text-[length:clamp(44px,6.4vw,80px)] leading-[1.04] font-bold tracking-[-0.055em] text-balance">
                 {t.contactTitle}
               </h2>
-              <p className="mt-6 max-w-[560px] max-[900px]:mx-auto text-[21px] leading-[1.45] text-night-soft max-[600px]:text-[17px]">
+              <p className="mt-6 max-w-[560px] max-[900px]:mx-auto text-[21px] leading-[1.45] text-ink-soft max-[600px]:text-[17px]">
                 {t.contactDesc}
               </p>
               <a
-                className="mt-9 inline-flex items-center gap-2 text-[length:clamp(20px,2.6vw,28px)] tracking-[-0.03em] text-link-night hover:underline"
+                className="mt-9 inline-flex items-center gap-2 text-[length:clamp(20px,2.6vw,28px)] tracking-[-0.03em] text-link hover:underline"
                 href={'mailto:' + data.contact.email}
               >
                 {data.contact.email}

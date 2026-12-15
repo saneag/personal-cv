@@ -6,7 +6,7 @@ import { labels } from '@/lib/i18n';
 import type { Locale } from '@/lib/schema';
 import { loadTurnstile } from '@/lib/turnstile';
 const contactButton =
-  'h-10 rounded-full border-0 bg-white/10 px-[18px] text-[14px] font-normal text-night-text shadow-none hover:bg-white/18 hover:text-white dark:bg-white/10 dark:hover:bg-white/18';
+  'h-10 rounded-full border-0 bg-foreground/8 px-[18px] text-[14px] font-normal text-foreground shadow-none hover:bg-foreground/14 hover:text-foreground dark:bg-foreground/10 dark:hover:bg-foreground/16';
 export function ContactActions({
   locale,
   email,
@@ -119,7 +119,7 @@ export function ContactActions({
         </Button>
         {phone ? (
           <a
-            className="flex items-center px-3.5 text-link-night"
+            className="flex items-center px-3.5 text-link"
             href={'tel:' + phone.replace(/[^+0-9]/g, '')}
           >
             {phone}
