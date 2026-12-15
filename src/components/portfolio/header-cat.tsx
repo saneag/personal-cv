@@ -47,7 +47,10 @@ export function HeaderCat() {
     if (!container || !catEl || !bodyEl || !ballEl || !walkEl || !sitEl || !lieEl) return;
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const desktop = window.matchMedia('(min-width: 901px)');
-    if (reduced) return;
+    if (reduced) {
+      container.style.opacity = '1';
+      return;
+    }
 
     const s = {
       width: container.clientWidth,
@@ -81,6 +84,7 @@ export function HeaderCat() {
     catEl.style.transform = `translate3d(${s.cx}px, 0, 0)`;
     bodyEl.style.transform = `scaleX(${s.dir})`;
     ballEl.style.transform = `translate3d(${s.bx}px, 0, 0)`;
+    container.style.opacity = '1';
     window.addEventListener('pagehide', save);
 
     const poses = { walk: walkEl, sit: sitEl, lie: lieEl };
@@ -189,7 +193,7 @@ export function HeaderCat() {
     <div
       ref={root}
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 bottom-0 max-[900px]:hidden"
+      className="pointer-events-none absolute inset-x-0 bottom-0 opacity-0 max-[900px]:hidden"
     >
       <div ref={ball} className="absolute bottom-0 left-0 will-change-transform">
         <Sprite rows={BALL} palette={BALL_COLORS} px={PX} />
