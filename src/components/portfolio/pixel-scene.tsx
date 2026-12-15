@@ -427,6 +427,61 @@ interface Actor {
   moving: boolean;
   lift: number;
   boost: number;
+  // Ground position after obstacle avoidance, kept between frames so animals slide around trunks at a walking pace.
+  gx: number;
+  gy: number;
+  at: number;
+}
+
+// Extra gap so tilted or leaping sprites never touch a trunk.
+const CLEARANCE = 10;
+const MAX_SPEED = 520;
+
+interface Box {
+  l: number;
+  t: number;
+  r: number;
+  b: number;
+}
+
+// Pushes a w*h box out of every obstacle along the ray from the obstacle's centre, so animals walk around trees instead of over them.
+function pushOut(x: number, y: number, w: number, h: number, boxes: Box[]) {
+  for (let pass = 0; pass < 2; pass++) {
+    for (const box of boxes) {
+      const ox = (box.l + box.r) / 2;
+      const oy = (box.t + box.b) / 2;
+      const hw = (box.r - box.l) / 2 + w / 2 + CLEARANCE;
+      const hh = (box.b - box.t) / 2 + h / 2 + CLEARANCE;
+      let dx = x + w / 2 - ox;
+      let dy = y + h / 2 - oy;
+      if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) continue;
+      let s = Math.max(Math.abs(dx) / hw, Math.abs(dy) / hh);
+      if (s < 1e-3) {
+        dx = hw;
+        dy = 0;
+        s = 1;
+      }
+      x = ox + dx / s - w / 2;
+      y = oy + dy / s - h / 2;
+    }
+  }
+  return { x, y };
+}
+
+function readTrees(root: HTMLElement): Box[] {
+  const origin = root.getBoundingClientRect();
+  return (
+    [...(root.parentElement?.querySelectorAll<HTMLElement>('[data-tree]') ?? [])]
+      .map((el) => el.getBoundingClientRect())
+      .filter((r) => r.width > 0)
+      // Only the trunk blocks animals: columns 4-8 of 14 and rows 7-12 of the 12-row tree sprite.
+      .map((r) => ({
+        l: r.left - origin.left + r.width * (4 / 14),
+        t: r.top - origin.top + r.height * (7 / 12),
+        r: r.left - origin.left + r.width * (8 / 14),
+        b: r.bottom - origin.top,
+      }))
+  );
 }
 
 const PAD = 16;
@@ -437,7 +492,7 @@ const BOTTOM = 24;
 function startWanderers(root: HTMLElement, now: () => number, animate: boolean) {
   const actor = (name: string): Actor | null => {
     const el = root.querySelector<HTMLElement>(`[data-actor="${name}"]`);
-    return el ? { el, facing: 1, moving: false, lift: 0, boost: 0 } : null;
+    return el ? { el, facing: 1, moving: false, lift: 0, boost: 0, gx: NaN, gy: 0, at: 0 } : null;
   };
   const ball = actor('ball');
   const chicken = actor('chicken');
@@ -465,6 +520,7 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
     boostRate?: number;
     boostMoves?: boolean;
     tilt?: number;
+    flies?: boolean;
   }
 
   const place = (
@@ -484,6 +540,7 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
       boostRate = 6,
       boostMoves = true,
       tilt = 0,
+      flies = false,
     }: PlaceOptions = {},
   ) => {
     const W = root.clientWidth;
@@ -505,18 +562,41 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
     a.lift += ((moving ? floatBy : 0) + a.boost * boostLift - a.lift) * 0.12;
     const leap = Math.abs(Math.sin(t * boostRate)) * a.boost;
     const bounce = (moving ? Math.abs(Math.sin(t * 9)) * hop : 0) + leap * boostHop;
-    const x = Math.min(
+    const gx = Math.min(
       Math.max(cur.x - a.facing * offsetX, PAD),
       Math.max(PAD, W - PAD - a.el.offsetWidth),
     );
-    const y = cur.y + offsetY - a.lift - bounce;
+    const wantY = cur.y + offsetY;
+    if (flies) {
+      a.gx = gx;
+      a.gy = wantY;
+    } else {
+      let nx = gx;
+      let ny = wantY;
+      if (!Number.isNaN(a.gx)) {
+        const dist = Math.hypot(gx - a.gx, wantY - a.gy);
+        const reach = Math.min(dist, MAX_SPEED * Math.min(Math.max(t - a.at, 0), 0.05));
+        if (dist > 0) {
+          nx = a.gx + ((gx - a.gx) / dist) * reach;
+          ny = a.gy + ((wantY - a.gy) / dist) * reach;
+        }
+      }
+      const clear = pushOut(nx, ny, a.el.offsetWidth, a.el.offsetHeight, boxes);
+      a.gx = clear.x;
+      a.gy = clear.y;
+    }
+    a.at = t;
+    const x = a.gx;
+    const y = a.gy - a.lift - bounce;
     a.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scaleX(${flip ? a.facing : 1}) rotate(${(-leap * tilt).toFixed(1)}deg)`;
   };
 
+  let boxes: Box[] = [];
   let pouncing = false;
   let pecking = false;
   const frame = () => {
     const t = now();
+    boxes = readTrees(root);
     place(ball, ballPath, t, t, { flip: false, hop: 16 });
     // Negative tilt and hop tip the chicken's head down and dip it, like pecking the ball.
     place(chicken, ballPath, t - chickenLag(t), t, {
@@ -533,6 +613,7 @@ function startWanderers(root: HTMLElement, now: () => number, animate: boolean) 
       boost: pouncing ? 1 : 0,
       boostHop: 14,
       boostLift: 24,
+      flies: true,
     });
     place(cat, pigeonPath, t - catLag(t), t, {
       offsetX: 110,
@@ -631,6 +712,9 @@ function startWatcher(root: HTMLElement, animate: boolean) {
         y = ny;
       }
     }
+    const clear = pushOut(x, y, w, h, readTrees(root));
+    x = clear.x;
+    y = clear.y;
     if (walking !== moving) {
       moving = walking;
       el.toggleAttribute('data-moving', moving);
@@ -730,6 +814,7 @@ export function PixelScene() {
         {TREES.map(([left, top, px, className]) => (
           <div
             key={`${left}-${top}`}
+            data-tree
             className={`absolute z-[2] -translate-x-1/2 origin-top max-[600px]:scale-[0.55] ${className}`}
             style={{ left, top }}
           >
@@ -828,7 +913,7 @@ export function PixelScene() {
           </div>
         </div>
 
-        <div className="absolute top-(--tree-top) left-[88%] z-[2] -translate-x-1/2">
+        <div data-tree className="absolute top-(--tree-top) left-[88%] z-[2] -translate-x-1/2">
           <Sprite rows={TREE} palette={TREE_COLORS} px={18} />
         </div>
       </div>
