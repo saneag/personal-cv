@@ -14,6 +14,7 @@ import { LanguagesTile } from './portfolio/languages-tile';
 import { Footer } from './portfolio/footer';
 import { TypingSloth } from './portfolio/typing-sloth';
 import { Parrot } from './portfolio/parrot';
+import { localizeParrot } from '@/lib/parrot-lines';
 import { DocumentLanguage } from './document-language';
 
 export function PortfolioPage({
@@ -97,7 +98,7 @@ export function PortfolioPage({
         </section>
       </main>
       <Footer data={data} locale={locale} />
-      <Parrot />
+      <Parrot lines={localizeParrot(data.parrot, locale)} />
     </>
   );
 }

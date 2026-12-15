@@ -8,6 +8,7 @@ import {
   themedLabels,
   type Path,
 } from '@/lib/admin-helpers';
+import { parrotLabels, type ParrotGroup } from '@/lib/parrot-lines';
 import { uploadFile } from '@/lib/admin-uploads';
 import { admin } from '@/lib/styles';
 import { Button } from '../ui/button';
@@ -76,10 +77,15 @@ function EntryAdd({ value, path, name }: Props) {
   );
 }
 
+function label({ name, path }: Props) {
+  if (path[0] === 'parrot') return parrotLabels[name as ParrotGroup] ?? human(name);
+  return themedLabels[name] ?? human(name);
+}
+
 export function ArrayHeader(props: Props) {
   return (
     <div className={admin.arrayHead}>
-      <h3>{themedLabels[props.name] ?? human(props.name)}</h3>
+      <h3>{label(props)}</h3>
       {isGallery(props.name) ? <GalleryAdd {...props} /> : <EntryAdd {...props} />}
     </div>
   );

@@ -15,6 +15,7 @@ export const titles: Record<string, string> = {
   languages: 'Languages',
   certifications: 'Certifications',
   contact: 'Public contact',
+  parrot: 'Parrot phrases',
   private: 'Private contact & CV',
 };
 export const accordionKeys = ['projects', 'languages', 'skills', 'experience', 'certifications'];
@@ -33,8 +34,8 @@ export function entrySubtitle(item: unknown) {
   return typeof issuer === 'string' ? issuer : '';
 }
 export function entryTitle(item: unknown, index: number) {
-  const entry = item as { name?: unknown; company?: unknown; title?: unknown };
-  for (const value of [entry.name, entry.company, entry.title]) {
+  const entry = item as { name?: unknown; company?: unknown; title?: unknown; en?: unknown };
+  for (const value of [entry.name, entry.company, entry.title, entry.en]) {
     if (typeof value === 'string' && value) return value;
     if (
       value &&

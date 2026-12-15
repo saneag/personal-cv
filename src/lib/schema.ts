@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { defaultParrot, parrotGroups, type ParrotGroup } from './parrot-lines';
 export const locales = ['en', 'ro', 'ru'] as const;
 export type Locale = (typeof locales)[number];
 export const localized = z
@@ -16,6 +17,20 @@ const asset = z
   .string()
   .regex(/^[a-f0-9]{24}$/)
   .or(z.literal(''));
+const phrase = z
+  .object({
+    en: z.string().trim().min(1).max(120),
+    ro: z.string().trim().max(120),
+    ru: z.string().trim().max(120),
+  })
+  .strict();
+const parrotSchema = z
+  .object(
+    Object.fromEntries(
+      parrotGroups.map((group) => [group, z.array(phrase).min(1).max(20)]),
+    ) as Record<ParrotGroup, z.ZodArray<typeof phrase>>,
+  )
+  .strict();
 export const projectSchema = z
   .object({
     slug: z
@@ -108,6 +123,7 @@ export const portfolioSchema = z
       .default([]),
     projects: z.array(projectSchema).max(30),
     contact: z.object({ email: z.email(), linkedin: url, github: url }).strict(),
+    parrot: parrotSchema.default(() => structuredClone(defaultParrot)),
   })
   .strict()
   .superRefine((data, ctx) => {

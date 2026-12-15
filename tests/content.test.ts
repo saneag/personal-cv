@@ -26,6 +26,16 @@ describe('public content boundary', () => {
     data.projects[1].slug = data.projects[0].slug;
     expect(portfolioSchema.safeParse(data).success).toBe(false);
   });
+  it('fills parrot phrases for content saved before they existed', () => {
+    const data = portfolioSchema.parse(seed);
+    expect(data.parrot.hero.length).toBeGreaterThan(0);
+    const legacy: Record<string, unknown> = { ...data };
+    delete legacy.parrot;
+    const reparsed = portfolioSchema.parse(legacy);
+    expect(reparsed.parrot).toEqual(data.parrot);
+    reparsed.parrot.hero = [];
+    expect(portfolioSchema.safeParse(reparsed).success).toBe(false);
+  });
   it('allows incomplete draft translations but blocks publication', () => {
     const data = portfolioSchema.parse(seed);
     data.profile.headline.ru = '';

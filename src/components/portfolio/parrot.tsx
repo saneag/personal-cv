@@ -1,9 +1,34 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import type { ParrotGroup } from '@/lib/parrot-lines';
 import { PixelArt } from './pixel-art';
 
+export type ParrotLines = Record<ParrotGroup, string[]>;
+
 const STORAGE_KEY = 'parrot-dismissed';
+const PERCH_EVENT = 'parrot-perch-change';
+const LEAVE_TALK_MS = 1800;
+const LEAVE_FLY_MS = 1600;
+
+function subscribe(onChange: () => void) {
+  window.addEventListener(PERCH_EVENT, onChange);
+  window.addEventListener('storage', onChange);
+  return () => {
+    window.removeEventListener(PERCH_EVENT, onChange);
+    window.removeEventListener('storage', onChange);
+  };
+}
+
+const getPerched = () => localStorage.getItem(STORAGE_KEY) === '1';
+
+function setPerched(value: boolean) {
+  if (value) localStorage.setItem(STORAGE_KEY, '1');
+  else localStorage.removeItem(STORAGE_KEY);
+  window.dispatchEvent(new Event(PERCH_EVENT));
+}
+
+const usePerched = () => useSyncExternalStore(subscribe, getPerched, () => false);
 const PX = 4;
 const COOLDOWN_MS = 6000;
 const IDLE_MS = 800;
@@ -12,20 +37,6 @@ const CHAT_MS = 7000;
 const SETTLE_MS = 350;
 const GLIDE_MS = 1600;
 const HEIGHTS = [8, 52, 24, 68];
-
-const LINES: Record<string, string[]> = {
-  hero: ['Squawk! Hire him!', 'Pretty developer! Pretty developer!'],
-  experience: [
-    'Five years of shipping real products!',
-    'Works on my machine!',
-    'React! React! Also TypeScript!',
-  ],
-  projects: ['Ship it! Ship it!', 'Squawk! Nice commit history!'],
-  contact: ['Send email! Alex wants an interview!', 'Shh, the sloth is typing...'],
-  footer: ['Is that all? Squawk.', 'Thanks for scrolling! Squawk!'],
-};
-
-const RARE = ['Still here? Impressive.', 'Psst... the sloth is the real senior engineer.'];
 
 const PALETTE: Record<string, string> = {
   R: '#e23b3b',
@@ -88,27 +99,37 @@ function currentSection() {
 
 function pick(pool: string[], last: string) {
   const options = pool.filter((line) => line !== last);
-  return options[Math.floor(Math.random() * options.length)] ?? pool[0];
+  return options[Math.floor(Math.random() * options.length)] ?? pool[0] ?? '';
 }
 
-export function Parrot() {
+export function Parrot({ lines }: { lines: ParrotLines }) {
   const [enabled, setEnabled] = useState(false);
   const [flying, setFlying] = useState(false);
   const [frame, setFrame] = useState(0);
   const [slot, setSlot] = useState(0);
   const [facingRight, setFacingRight] = useState(false);
   const [line, setLine] = useState<string | null>(null);
+  const [exiting, setExiting] = useState(false);
+  const leaving = useRef(false);
+  const perched = usePerched();
   const last = useRef({ line: '', time: 0, section: '' });
+  const linesRef = useRef(lines);
+
+  useEffect(() => {
+    linesRef.current = lines;
+  }, [lines]);
 
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || localStorage.getItem(STORAGE_KEY)) return;
+    if (reduced) return;
     const raf = requestAnimationFrame(() => setEnabled(true));
     return () => cancelAnimationFrame(raf);
   }, []);
 
+  const active = enabled && !perched;
+
   useEffect(() => {
-    if (!enabled) return;
+    if (!active) return;
     let stopTimer: number | undefined;
     let idleTimer: number | undefined;
     let hideTimer: number | undefined;
@@ -117,10 +138,16 @@ export function Parrot() {
     let slotValue = 0;
 
     const speak = () => {
+      if (leaving.current) return;
       const now = Date.now();
       if (now - last.current.time < COOLDOWN_MS) return;
+      const pool = linesRef.current;
       const rare = Math.random() < 0.2;
-      const text = pick(rare ? RARE : (LINES[section] ?? LINES.hero), last.current.line);
+      const text = pick(
+        rare ? pool.rare : (pool[section as ParrotGroup] ?? pool.hero),
+        last.current.line,
+      );
+      if (!text) return;
       last.current = { line: text, time: now, section };
       setLine(text);
       window.clearTimeout(hideTimer);
@@ -134,6 +161,7 @@ export function Parrot() {
     };
 
     const onScroll = () => {
+      if (leaving.current) return;
       setFlying(true);
       window.clearTimeout(stopTimer);
       window.clearTimeout(idleTimer);
@@ -163,20 +191,36 @@ export function Parrot() {
       window.clearTimeout(idleTimer);
       window.clearTimeout(hideTimer);
     };
-  }, [enabled]);
+  }, [active]);
 
   useEffect(() => {
-    if (!enabled) return;
-    const id = window.setInterval(() => setFrame((f) => 1 - f), flying ? 120 : 420);
+    if (!active) return;
+    const id = window.setInterval(() => setFrame((f) => 1 - f), flying || exiting ? 120 : 420);
     return () => window.clearInterval(id);
-  }, [enabled, flying]);
+  }, [active, flying, exiting]);
 
-  if (!enabled) return null;
+  if (!active) return null;
+
+  const leave = () => {
+    if (leaving.current) return;
+    leaving.current = true;
+    setLine(pick(linesRef.current.leave, ''));
+    window.setTimeout(() => {
+      setFacingRight(true);
+      setExiting(true);
+    }, LEAVE_TALK_MS);
+    window.setTimeout(() => {
+      setPerched(true);
+      leaving.current = false;
+      setExiting(false);
+      setLine(null);
+    }, LEAVE_TALK_MS + LEAVE_FLY_MS);
+  };
 
   const onRight = slot % 2 === 0;
   const style: React.CSSProperties = {
     left: onRight ? 'calc(100% - 96px)' : '12px',
-    bottom: `${HEIGHTS[slot]}%`,
+    bottom: exiting ? '-15%' : `${HEIGHTS[slot]}%`,
     transition: 'left 1.6s cubic-bezier(0.4, 0, 0.2, 1), bottom 1.6s cubic-bezier(0.4, 0, 0.2, 1)',
   };
 
@@ -198,14 +242,88 @@ export function Parrot() {
           aria-label="Dismiss parrot"
           className="pointer-events-auto block cursor-pointer"
           style={{ transform: facingRight ? 'scaleX(-1)' : undefined }}
-          onClick={() => {
-            localStorage.setItem(STORAGE_KEY, '1');
-            setEnabled(false);
-          }}
+          onClick={leave}
         >
           <PixelArt rows={FRAMES[frame]} palette={PALETTE} px={PX} />
         </button>
       </div>
+    </div>
+  );
+}
+
+const BRANCH_COLS = 34;
+
+const BRANCH_PALETTE: Record<string, string> = {
+  S: '#8a6238',
+  s: '#5a3d1f',
+  G: '#3f8f46',
+  H: '#6cc24a',
+};
+
+const BRANCH = (() => {
+  const grid = Array.from({ length: 4 }, () => Array<string>(BRANCH_COLS).fill('.'));
+  for (let x = 0; x < BRANCH_COLS; x++) {
+    if (x >= 1 && x <= BRANCH_COLS - 2) grid[1][x] = 'S';
+    grid[2][x] = 'S';
+    if (x >= 2 && x <= BRANCH_COLS - 3) grid[3][x] = 's';
+  }
+  [2, 3, 7, 24, 25, 29].forEach((x) => (grid[0][x] = x % 2 ? 'G' : 'H'));
+  return grid.map((row) => row.join(''));
+})();
+
+// A perch in the footer where the parrot waits after being dismissed; clicking it brings the parrot back.
+export function ParrotPerch({ lines }: { lines: string[] }) {
+  const perched = usePerched();
+  const ref = useRef<HTMLButtonElement>(null);
+  const [line, setLine] = useState<string | null>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!perched || !el) return;
+    let hideTimer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        window.clearTimeout(hideTimer);
+        if (!entry.isIntersecting) return setLine(null);
+        setLine(pick(lines, '') || null);
+        hideTimer = window.setTimeout(() => setLine(null), SPEAK_MS);
+      },
+      { threshold: 0.9 },
+    );
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(hideTimer);
+    };
+  }, [perched, lines]);
+
+  if (!perched) return null;
+
+  return (
+    <div className="absolute right-[10%] bottom-full max-[600px]:right-4">
+      {line && (
+        <div
+          aria-hidden="true"
+          className="absolute right-0 bottom-full mb-1 w-max max-w-[190px] rounded-xl bg-white px-3 py-2 text-[13px] leading-snug font-semibold text-black shadow-lg"
+        >
+          {line}
+        </div>
+      )}
+      <button
+        ref={ref}
+        type="button"
+        aria-label="Bring the parrot back"
+        className="block cursor-pointer"
+        onClick={() => setPerched(false)}
+      >
+        <PixelArt
+          rows={FRAMES[1]}
+          palette={PALETTE}
+          px={PX}
+          className="relative z-10 mr-10 -mb-1 ml-auto block"
+        />
+        <PixelArt rows={BRANCH} palette={BRANCH_PALETTE} px={PX} className="block" />
+      </button>
     </div>
   );
 }

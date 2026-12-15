@@ -1,6 +1,8 @@
 import { ArrowUpRight, Github, Linkedin } from 'lucide-react';
 import { HomeLink } from '../home-link';
 import { type Locale, type Portfolio } from '@/lib/schema';
+import { localizeParrot } from '@/lib/parrot-lines';
+import { ParrotPerch } from './parrot';
 
 interface Props {
   data: Portfolio;
@@ -9,7 +11,8 @@ interface Props {
 
 export function Footer({ data, locale }: Props) {
   return (
-    <footer className="border-t border-[#1d1d1f] bg-night text-night-soft">
+    <footer className="relative border-t border-[#1d1d1f] bg-night text-night-soft">
+      <ParrotPerch lines={localizeParrot(data.parrot, locale).perch} />
       <div className="wrap flex min-h-[88px] items-center gap-6 text-[12px] max-[600px]:flex-col max-[600px]:justify-center max-[600px]:gap-3 max-[600px]:py-8 max-[600px]:text-center">
         <HomeLink
           className="text-[22px] leading-none font-bold tracking-[-2px] text-white hover:text-white"
